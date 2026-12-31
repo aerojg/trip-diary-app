@@ -120,7 +120,6 @@ textarea::placeholder{color:#7a847d;font-size:17px}
 .sheet .grp button{margin-top:0}
 .grp.camg{background:#d5e8dc}
 .grp.galg{background:#fbe7ad}
-.pick{margin:8px 0 0;text-align:center;font-size:17px;line-height:1.5}
 #k{text-align:center}
 #k p{word-break:keep-all;line-height:1.6}
 #k [data-n="K-2"]{text-align:left}
@@ -231,7 +230,6 @@ textarea::placeholder{color:#7a847d;font-size:17px}
 <div class="grp camg"><button class="keep" id="pcam" data-n="C-130">📷 카메라로 찍기</button></div>
 <div class="grp galg">
 <button class="more" id="imp" data-n="C-17">🖼 갤러리에서 불러오기</button>
-<p class="pick" id="pick" data-n="C-135" hidden>‘작업 선택’ 창이 나오면<br><b>[파일]</b>을 누르세요</p>
 </div>
 <button class="end" id="pmcancel" data-n="C-131">취소</button>
 </div></div>
@@ -682,8 +680,6 @@ $('again-intro').onclick=()=>show('i');
 // 카카오톡 안에서 열면 기록이 따로 저장되므로 폰의 인터넷 앱으로 넘깁니다
 const KAKAO=/KAKAOTALK/i.test(navigator.userAgent),externalUrl=h=>'kakaotalk://web/openExternal?url='+encodeURIComponent(h);
 $('kopen').onclick=()=>{location.href=externalUrl(location.href)};
-// 안드로이드에서는 갤러리를 누르면 '작업 선택' 창이 먼저 뜰 수 있습니다
-$('pick').hidden=!/Android/i.test(navigator.userAgent);
 // 시안 확인용 예시 자료 (?state=ongoing, demo, moved)
 if(KAKAO){show('k');location.href=externalUrl(location.href);}
 else if(Q==='intro')show('i');
