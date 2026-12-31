@@ -1,0 +1,638 @@
+<!doctype html>
+<!-- Copyright (c) 2026 aerojg. All rights reserved. See LICENSE. -->
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>발길보따리</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f5f0;color:#1f2a24;font-family:"Noto Sans CJK KR",sans-serif;font-size:19px}
+main{max-width:480px;margin:0 auto;padding:18px 16px 28px}
+h1{margin:6px 0 0;font-size:34px}
+.sub{margin:0 0 16px;font-size:19px;color:#4a574f;white-space:nowrap}
+h1 small{font-size:16px;font-weight:400;color:#56635b}
+h2{font-size:19px;letter-spacing:-.3px;white-space:nowrap;margin:18px 0 10px}
+button{font-family:inherit;color:inherit;cursor:pointer;width:100%;border-radius:16px}
+.type{display:flex;align-items:center;gap:14px;min-height:80px;padding:10px 16px;margin-bottom:12px;background:#fff;border:3px solid #2f6b4a;text-align:left}
+.ico{font-size:34px}
+.type b{display:block;font-size:24px}
+.type span.d{display:block;font-size:16px;color:#56635b;white-space:nowrap}
+#cont{background:#2f6b4a;color:#fff;border:0;min-height:96px;padding:12px}
+#cont b{display:block;font-size:25px}
+#cont span{display:block;font-size:17px;margin-top:4px;white-space:nowrap}
+.guide{text-align:center;margin:16px 0 0;padding:14px;border:2px dashed #8a958e;border-radius:14px}
+.row{display:flex;gap:10px;margin-top:22px}
+.row button{min-height:64px;background:#eae8df;border:2px solid #7d877f;font-size:19px;white-space:nowrap}
+#dlg{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px}
+.box{background:#fff;border-radius:18px;padding:22px 16px 16px;width:100%;max-width:400px;text-align:center}
+.q{margin:0;font-size:23px;font-weight:700;line-height:1.45}
+.box .d{margin:10px 0 18px;font-size:17px;color:#56635b}
+.box button{min-height:64px;font-size:21px;margin-top:10px}
+.keep{background:#2f6b4a;color:#fff;border:0;font-weight:700}
+.end{background:#fff;border:2px solid #7d877f}
+[hidden]{display:none!important}
+.type:disabled{background:#eceae3;border:2px dashed #8a958e;cursor:default}
+#b{padding-bottom:104px}
+#b h1{font-size:30px;margin-bottom:6px}
+label{display:block;width:fit-content;font-weight:700;margin:16px 0 6px;white-space:nowrap}
+label small{font-weight:400;font-size:15px;color:#56635b}
+input{width:100%;min-height:58px;font:inherit;color:inherit;padding:0 14px;background:#fff;border:2px solid #7d877f;border-radius:14px}
+input::placeholder{color:#7a847d;font-size:17px}
+.err{margin:6px 0 0;color:#a3160f;font-weight:700;font-size:18px}
+.go{min-height:68px;margin-top:22px;background:#2f6b4a;color:#fff;border:0;font-size:23px;font-weight:700}
+.bottom{position:fixed;left:0;right:0;bottom:0;padding:12px 16px;background:#f6f5f0;border-top:1px solid #cfccc0}
+.bottom{display:flex;gap:10px;justify-content:center}
+.bottom button{display:block;max-width:448px;margin:0 auto;min-height:60px;background:#eae8df;border:2px solid #7d877f;font-size:20px}
+
+#c{padding-bottom:104px}
+#c h1{font-size:30px}
+#c .since{margin:2px 0 12px;font-size:17px;color:#56635b}
+.tog{margin-top:14px;min-height:56px;font-size:19px;font-weight:700;background:#e3efe7;border:2px solid #2f6b4a}
+.tog.off{background:#fff;border-color:#7d877f;font-weight:400}
+.here{margin-top:12px;background:#fff;border:2px solid #2f6b4a;border-radius:16px;padding:12px}
+.here p{margin:0}
+.here .lb{font-size:16px;color:#56635b}
+.here .nm{font-size:24px;font-weight:700;margin:2px 0 10px}
+.here button{min-height:56px;font-size:20px;background:#eae8df;border:2px solid #7d877f}
+.here.moved{background:#fff4d6;border-color:#8a6d1f}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid button{min-height:84px;background:#2f6b4a;color:#fff;border:0;font-size:22px;font-weight:700;line-height:1.5}
+.day{margin:14px 0 6px;font-size:18px;font-weight:700}
+.card{background:#fff;border:1px solid #cfccc0;border-radius:14px;padding:10px 12px;margin-bottom:10px}
+.card p{margin:0;font-size:17px;line-height:1.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card p.h{font-size:20px;font-weight:700}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.55);overflow:auto;padding:14px;z-index:5}
+.sheet .box{margin:0 auto;text-align:left}
+.sheet .q{text-align:center;margin-bottom:14px}
+.sheet .row .keep{background:#2f6b4a;color:#fff;border:0}
+.sheet label{margin:14px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{width:auto;min-width:80px;min-height:56px;padding:0 12px;font-size:19px;background:#fff;border:2px solid #7d877f}
+.chips button.on{background:#e3efe7;border:3px solid #2f6b4a;font-weight:700}
+.stay{min-height:58px;margin-top:16px;font-size:20px;background:#fff;border:2px solid #7d877f}
+.stay.on{background:#e3efe7;border:3px solid #2f6b4a;font-weight:700}
+.leave button{min-height:80px;font-size:23px;line-height:1.35}
+.leave button span{display:block;font-size:16px;font-weight:400}
+.leave .cancel{width:60%;min-height:56px;font-size:19px;margin:22px auto 0;display:block;background:#eae8df;border:2px solid #7d877f}
+.back{background:#fff;border:3px solid #2f6b4a;min-height:80px;margin:6px 0 4px;font-size:20px;font-weight:700;padding:8px;line-height:1.4}
+.note{text-align:center;font-size:17px;color:#56635b;margin:8px 0 0}
+.thumbs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.thumbs button{padding:0;height:88px;overflow:hidden;border:2px solid #7d877f;background:#eee}
+.thumbs img{display:block;width:100%;height:100%;object-fit:cover}
+#big{display:block;width:100%;max-height:60vh;object-fit:contain;border-radius:10px;margin-bottom:12px}
+.sheet .box .d{text-align:center}
+.sheet .go{margin-top:14px}
+.more{min-height:80px;margin-top:14px;font-size:23px;font-weight:700;background:#fff;border:3px solid #2f6b4a}
+.imp{display:block;width:72%;min-height:56px;margin:10px 0 0 auto;font-size:19px;white-space:nowrap;background:#fdf3d7;border:2px solid #8a6d1f}
+.thumbs img{height:88px;border-radius:10px}
+.sheet .info{margin:12px 0 0;font-size:17px;background:#fdf3d7;border-radius:12px;padding:10px}
+textarea{display:block;width:100%;min-height:200px;font:inherit;color:inherit;line-height:1.6;padding:12px 14px;background:#fff;border:2px solid #7d877f;border-radius:14px;resize:vertical}
+textarea::placeholder{color:#7a847d;font-size:17px}
+.time{text-align:center;font-size:56px;font-weight:700;margin:4px 0}
+.rec{color:#a3160f}
+.stop{min-height:110px;margin-top:18px;font-size:25px;font-weight:700;background:#a3160f;color:#fff;border:0}
+.play{min-height:80px;font-size:23px;font-weight:700;background:#e3efe7;border:3px solid #2f6b4a}
+.how{margin:0 0 6px;font-size:19px;line-height:1.6;word-break:keep-all}
+.how span{display:block;background:#f6f5f0;border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.card button.line{display:flex;align-items:center;gap:8px;min-height:56px;margin-top:8px;padding:6px 8px 6px 10px;font-size:17px;text-align:left;background:#f6f5f0;border:1px solid #cfccc0;border-radius:12px}
+.line span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.line b{flex:none;white-space:nowrap;font-size:16px;padding:6px 8px;background:#fff;border:2px solid #2f6b4a;border-radius:10px}
+#sv{position:fixed;left:8px;right:8px;bottom:90px;max-width:448px;margin:0 auto;background:#1f2a24;color:#fff;border-radius:14px;padding:8px;z-index:3;display:flex;align-items:center;gap:8px}
+#sv p{flex:1;margin:0;font-size:17px;font-weight:700;text-align:center;white-space:nowrap}
+#sv button{width:auto;flex:none;min-height:56px;padding:0 10px;background:#fff;color:#1f2a24;border:0;font-size:18px;font-weight:700;white-space:nowrap}
+#c.saved{padding-bottom:190px}
+#ed textarea{min-height:150px}
+.copy{margin:26px 0 0;text-align:center;font-size:14px;line-height:1.5;color:#5f5a52}
+</style></head><body><main id="a">
+<h1 data-n="A-1">발길보따리</h1>
+<p class="sub" data-n="A-11">보고 느낀 것을 담아 두세요</p>
+<button id="cont" data-n="A-7" hidden><b>▶ 이어서 기록</b><span data-n="A-8">여행 · 충주 · 기록 3개</span></button>
+<button class="back" id="undo" data-n="A-17" hidden></button>
+<h2 id="ask" data-n="A-2">오늘은 무슨 추억을 만들어 볼까요?</h2>
+<button class="type" data-n="A-3"><span class="ico">🧳</span><span><b>여행</b><span class="d">장소 · 사진 · 글</span></span></button>
+<button class="type" data-n="A-4" disabled><span class="ico">⛰️</span><span><b>산행</b><span class="d">준비 중</span></span></button>
+<button class="type" data-n="A-5" disabled><span class="ico">🍲</span><span><b>맛집</b><span class="d">준비 중</span></span></button>
+<button class="type" data-n="A-16" disabled><span class="ico">🎉</span><span><b>모임·행사</b><span class="d">준비 중</span></span></button>
+<p class="guide" id="guide" data-n="A-6">하나를 눌러 시작하세요</p>
+<div class="row" id="more" hidden><button data-n="A-9">지난 추억</button><button data-n="A-10">내보내기</button></div>
+<p class="copy" data-n="A-18">Copyright (c) 2026 aerojg.<br>All rights reserved. See LICENSE.</p>
+</main>
+<div id="dlg" hidden><div class="box">
+<p class="q" data-n="A-12">충주 여행을 끝내고<br>새로 시작할까요?</p>
+<p class="d" data-n="A-13">지금까지 기록 3개는 남습니다</p>
+<button class="keep" id="keep" data-n="A-14">계속 기록하기</button>
+<button class="end" id="end" data-n="A-15">끝내고 새로 시작</button>
+</div></div>
+<main id="b" hidden>
+<h1 data-n="B-1">여행 시작</h1>
+<label for="place" data-n="B-2">여행지</label>
+<input id="place" data-n="B-3" placeholder="예: 제주, 일본 오사카" autocomplete="off">
+<p class="err" id="err" data-n="B-4" hidden>⚠ 여행지를 먼저 적어 주세요</p>
+<label for="date" data-n="B-5">여행 출발일</label>
+<input id="date" type="date" data-n="B-6">
+<label for="kind" data-n="B-7">여행 성격 <small>(선택)</small></label>
+<input id="kind" data-n="B-8" placeholder="예: 가족여행, 출장, 신혼여행" autocomplete="off">
+<label for="with" data-n="B-9">동행 <small>(선택)</small></label>
+<input id="with" data-n="B-10" placeholder="예: 아내, 친구, 동료" autocomplete="off">
+<button class="go" id="go" data-n="B-11">기록 시작</button>
+<div class="bottom"><button id="prev" data-n="B-13" hidden>이전</button><button id="home" data-n="B-12">처음으로</button></div>
+</main>
+<main id="c" hidden>
+<h1 id="ttl" data-n="C-1"></h1>
+<p class="since" id="since" data-n="C-2"></p>
+<div class="here" id="here">
+<p class="lb" id="hlb" data-n="C-4"></p>
+<p class="nm" id="hnm" data-n="C-5"></p>
+<button id="chg" data-n="C-6"></button>
+</div>
+<h2 data-n="C-7">추억 남기기</h2>
+<div class="grid">
+<button data-k="photo" data-n="C-8">📷<br>사진</button>
+<button data-k="voice" data-n="C-9">🎤<br>음성</button>
+<button data-k="text" data-n="C-10">✒️<br>글</button>
+<button data-k="video" data-n="C-11">🎬<br>영상</button>
+</div>
+<button class="tog" id="loc" data-n="C-3"></button>
+<h2 data-n="C-13">남긴 기록</h2>
+<p class="guide" id="empty" data-n="C-14">아직 기록이 없습니다.<br>위 단추로 남겨 보세요</p>
+<div id="list"></div>
+<div id="sv" hidden><p data-n="C-132">✔ 저장했습니다</p><button id="svgo" data-n="C-133">방금 것 보기</button></div>
+<div class="bottom"><button id="cprev" data-n="C-15">이전</button><button id="chome" data-n="C-16">처음으로</button></div>
+</main>
+<div class="sheet" id="pw" hidden><div class="box">
+<p class="q" data-n="C-20">지금 있는 곳</p>
+<input id="pname" data-n="C-21" placeholder="예: 성산일출봉" autocomplete="off">
+<label id="vl" data-n="C-22">갔던 곳</label>
+<div class="chips" id="visited"></div>
+<label data-n="C-23">무엇을 타고 왔나요? <small>(선택)</small></label>
+<div class="chips" id="trans"></div>
+<button class="stay" id="stay" data-n="C-24">🏨 오늘 여기서 묵어요</button>
+<div class="row"><button class="keep" id="psave" data-n="C-25">저장</button><button id="pcancel" data-n="C-26">취소</button></div>
+</div></div>
+<div class="sheet" id="lv" hidden><div class="box leave">
+<p class="q" id="lq" data-n="C-30"></p>
+<button class="keep" id="rest" data-n="C-31">잠시 쉬기<span>나중에 이어서 기록해요</span></button>
+<button class="end" id="fin" data-n="C-32">여행 끝내기<span>이번 여행을 마쳐요</span></button>
+<button class="cancel" id="lcancel" data-n="C-33">취소</button>
+</div></div>
+<div class="sheet" id="fc" hidden><div class="box">
+<p class="q" id="fq" data-n="C-40"></p>
+<p class="d" data-n="C-41">기록은 지워지지 않습니다</p>
+<button class="keep" id="no" data-n="C-42">아니요, 더 기록할게요</button>
+<button class="end" id="yes" data-n="C-43">네, 마칩니다</button>
+</div></div>
+<div class="sheet" id="pm" hidden><div class="box">
+<p class="q" data-n="C-129">사진 남기기</p>
+<button class="keep" id="pcam" data-n="C-130">📷 카메라로 찍기</button>
+<button class="more" id="imp" data-n="C-17">🖼 갤러리에서 불러오기</button>
+<button class="end" id="pmcancel" data-n="C-131">취소</button>
+</div></div>
+<input type="file" id="cam" accept="image/*" capture="environment" hidden>
+<div class="sheet" id="ed" hidden><div class="box">
+<p class="q" id="et" data-n="E-1"></p>
+<div class="thumbs" id="ethumbs"></div>
+<button class="play" id="eplay" data-n="E-3"></button>
+<p class="info" id="evn" data-n="E-4">영상 파일은<br>휴대폰 갤러리에 있습니다</p>
+<div id="etx"><label for="ebody" data-n="E-5">적은 글</label><textarea id="ebody" data-n="E-6"></textarea>
+<p class="err" id="eerr" data-n="E-7" hidden>⚠ 글을 먼저 적어 주세요</p></div>
+<div id="emm"><label for="ememo" data-n="E-8">한 줄 설명 <small>(선택)</small></label><input id="ememo" data-n="E-9" autocomplete="off"></div>
+<label for="edate" data-n="E-10">날짜</label><input id="edate" type="date" data-n="E-11">
+<label for="etime" data-n="E-12">시각</label><input id="etime" type="time" data-n="E-13">
+<label for="eplace" data-n="E-14">장소</label><input id="eplace" data-n="E-15" autocomplete="off">
+<div class="chips" id="echips" style="margin-top:8px"></div>
+<button class="go" id="esave" data-n="E-17">저장</button>
+<button class="end" id="edel" data-n="E-18">이 기록 지우기</button>
+<div class="row"><button id="eclose" data-n="E-19">닫기</button></div>
+</div></div>
+<div class="sheet" id="eq" hidden><div class="box">
+<p class="q" data-n="E-20">이 기록을 지울까요?</p>
+<p class="d" id="eqd" data-n="E-21"></p>
+<button class="keep" id="eno" data-n="E-22">아니요, 남길게요</button>
+<button class="end" id="eyes" data-n="E-23">네, 지웁니다</button>
+</div></div>
+<div class="sheet" id="ex" hidden><div class="box">
+<p class="q" data-n="E-24">고친 것을 버릴까요?</p>
+<p class="d" data-n="E-25">저장하지 않은 내용은 사라집니다</p>
+<button class="keep" id="xno" data-n="E-26">아니요, 계속 고칠게요</button>
+<button class="end" id="xyes" data-n="E-27">네, 버립니다</button>
+</div></div>
+<div class="sheet" id="ph" hidden><div class="box">
+<p class="q" id="pt" data-n="C-60"></p>
+<p class="d" id="pmsg" data-n="C-61"></p>
+<div class="thumbs" id="thumbs"></div>
+<button class="more" id="again" data-n="C-63">📷 한 장 더 찍기</button>
+<label for="cap" data-n="C-64">한 줄 설명 <small>(선택)</small></label>
+<input id="cap" data-n="C-65" placeholder="예: 정상에서 본 바다" autocomplete="off">
+<button class="go" id="pdone" data-n="C-66">다 찍었어요</button>
+</div></div>
+<div class="sheet" id="pv" hidden><div class="box">
+<img id="big" data-n="C-70" alt="찍은 사진">
+<button class="end" id="pdel" data-n="C-71">이 사진 지우기</button>
+<button class="keep" id="pclose" data-n="C-72">닫기</button>
+</div></div>
+<div class="sheet" id="pq" hidden><div class="box">
+<p class="q" data-n="C-73">이 사진을 지울까요?</p>
+<p class="d" data-n="C-74">지우면 되돌릴 수 없습니다</p>
+<button class="keep" id="pno" data-n="C-75">아니요, 남길게요</button>
+<button class="end" id="pyes" data-n="C-76">네, 지웁니다</button>
+</div></div>
+<input type="file" id="gal" accept="image/*" multiple hidden>
+<div class="sheet" id="im" hidden><div class="box">
+<p class="q" id="it" data-n="C-80"></p>
+<div class="thumbs" id="ithumbs"></div>
+<p class="info" id="multi" data-n="C-93" hidden></p>
+<div id="one">
+<label for="idate" data-n="C-82">찍은 날</label><input id="idate" type="date" data-n="C-83">
+<label for="itime" data-n="C-84">찍은 시각</label><input id="itime" type="time" data-n="C-85">
+</div>
+<label for="iplace" data-n="C-86">찍은 곳</label><input id="iplace" data-n="C-87" placeholder="예: 우도" autocomplete="off">
+<div class="chips" id="ichips" style="margin-top:8px"></div>
+<label for="icap" data-n="C-89">배경·설명 <small>(선택)</small></label><input id="icap" data-n="C-90" placeholder="예: 동료가 찍은 단체 사진" autocomplete="off">
+<div class="row"><button class="keep" id="iok" data-n="C-91">담기</button><button id="ino" data-n="C-92">취소</button></div>
+</div></div>
+<div class="sheet" id="tx" hidden><div class="box">
+<p class="q" id="tt" data-n="C-94"></p>
+<textarea id="tbody" data-n="C-95" placeholder="보고 느낀 것을 적어 보세요"></textarea>
+<p class="note" data-n="C-96">자판의 🎤를 누르면<br>말로 적을 수 있어요</p>
+<p class="err" id="terr" data-n="C-97" hidden>⚠ 글을 먼저 적어 주세요</p>
+<div class="row"><button class="keep" id="tsave" data-n="C-98">저장</button><button id="tcancel" data-n="C-99">취소</button></div>
+</div></div>
+<div class="sheet" id="tq" hidden><div class="box">
+<p class="q" data-n="C-100">적은 글을 버릴까요?</p>
+<p class="d" data-n="C-101">버리면 되돌릴 수 없습니다</p>
+<button class="keep" id="tno" data-n="C-102">아니요, 계속 쓸게요</button>
+<button class="end" id="tyes" data-n="C-103">네, 버립니다</button>
+</div></div>
+<div class="sheet" id="vr" hidden><div class="box">
+<p class="q rec" id="vt" data-n="C-104"></p>
+<p class="time" id="vtime" data-n="C-105">0:00</p>
+<p class="note" id="vmax" data-n="C-106">10분까지 녹음할 수 있어요</p>
+<button class="stop" id="vstop" data-n="C-107">■ 녹음 끝내기</button>
+<button class="end" id="vwait" data-n="C-108">취소</button>
+</div></div>
+<div class="sheet" id="vs" hidden><div class="box">
+<p class="q" id="vst" data-n="C-109"></p>
+<button class="play" id="vplay" data-n="C-110"></button>
+<label for="vmemo" data-n="C-111">한 줄 설명 <small>(선택)</small></label>
+<input id="vmemo" data-n="C-112" placeholder="예: 파도 소리" autocomplete="off">
+<button class="go" id="vsave" data-n="C-113">저장</button>
+<div class="row"><button id="vagain" data-n="C-114">다시 녹음</button><button id="vdrop" data-n="C-115">버리기</button></div>
+</div></div>
+<div class="sheet" id="vq" hidden><div class="box">
+<p class="q" data-n="C-116">방금 녹음을 지울까요?</p>
+<p class="d" data-n="C-117">지우면 되돌릴 수 없습니다</p>
+<button class="keep" id="vno" data-n="C-118">아니요, 남길게요</button>
+<button class="end" id="vyes" data-n="C-119">네, 지웁니다</button>
+</div></div>
+<div class="sheet" id="ve" hidden><div class="box">
+<p class="q" data-n="C-120">마이크를 쓸 수 없습니다</p>
+<p class="how" data-n="C-121">
+<span><b>① Chrome에서 허용하기</b><br>Chrome 열기 → 오른쪽 위 ⋮<br>→ 설정 → 사이트 설정<br>→ 마이크 → "차단됨"의<br>이 앱 주소 → 허용</span>
+<span><b>② 그래도 안 되면</b><br>휴대폰 설정 → 애플리케이션<br>→ Chrome → 권한 → 마이크<br>→ 앱 사용 중에만 허용</span>
+<span><b>③ 이 앱을 닫았다가 다시 열고</b><br>🎤 음성을 눌러 주세요</span></p>
+<button class="keep" id="veok" data-n="C-122">닫기</button>
+</div></div>
+<div class="sheet" id="vd" hidden><div class="box">
+<p class="q" id="dt" data-n="C-123"></p>
+<p class="note" data-n="C-124">영상을 찍은 뒤<br>바로 눌러 주세요</p>
+<label for="dmemo" data-n="C-125">한 줄 설명 <small>(선택)</small></label>
+<input id="dmemo" data-n="C-126" placeholder="예: 파도치는 해안" autocomplete="off">
+<button class="go" id="dsave" data-n="C-127">✔ 영상 찍었어요</button>
+<div class="row"><button id="dcancel" data-n="C-128">취소</button></div>
+</div></div>
+<script>
+const $=id=>document.getElementById(id);
+const Q=new URLSearchParams(location.search).get('state');
+const TR=['자가용','기차','버스','택시','비행기','배','걸어서'];
+let trip=null,done=null,edit=false,draft={};
+const NOSAVE=location.search!=='';
+const mem=new Map();
+const dbp=NOSAVE?null:new Promise((ok,no)=>{const r=indexedDB.open('balgil',1);
+  r.onupgradeneeded=()=>{r.result.createObjectStore('state');r.result.createObjectStore('photo');};
+  r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);});
+async function db(store,mode,fn){const d=await dbp;return new Promise((ok,no)=>{const t=d.transaction(store,mode),q=fn(t.objectStore(store));
+  t.oncomplete=()=>ok(q&&q.result);t.onabort=t.onerror=()=>no(t.error);});}
+const putPhoto=(id,f)=>NOSAVE?Promise.resolve(mem.set(id,f)):db('photo','readwrite',o=>o.put(f,id));
+const getPhoto=id=>NOSAVE?Promise.resolve(mem.get(id)):db('photo','readonly',o=>o.get(id));
+const delPhoto=id=>NOSAVE?Promise.resolve(mem.delete(id)):db('photo','readwrite',o=>o.delete(id));
+function save(){if(!NOSAVE)db('state','readwrite',o=>o.put({trip,done},'now')).catch(()=>alert('저장하지 못했습니다. 휴대폰 저장 공간을 확인해 주세요'));}
+const newId=()=>'trip:'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const blank=()=>({name:'',transport:'',stay:false});
+const z=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())};
+const md=d=>+d.slice(5,7)+'월 '+(+d.slice(8,10))+'일';
+const newTrip=o=>Object.assign({place:'',date:today(),kind:'',with:'',loc:true,here:blank(),moved:false,visited:[],entries:[]},o);
+function show(id){for(const m of ['a','b','c'])$(m).hidden=m!==id;for(const d of ['dlg','sv','ed','eq','ex','pm','pw','lv','fc','ph','pv','pq','im','tx','tq','vr','vs','vq','ve','vd'])$(d).hidden=true;scrollTo(0,0);$('c').classList.remove('saved');}
+function home(){
+  const on=!!trip;$('cont').hidden=!on;$('guide').hidden=on;$('more').hidden=!(on||done);
+  $('ask').textContent=on?'새 추억 담기':'오늘은 무슨 추억을 만들어 볼까요?';
+  if(on){document.querySelector('[data-n="A-8"]').textContent=`여행 · ${trip.place} · 기록 ${trip.entries.length}개`;
+    document.querySelector('[data-n="A-12"]').innerHTML='';document.querySelector('[data-n="A-12"]').append(trip.place+' 여행을 끝내고',document.createElement('br'),'새로 시작할까요?');
+    document.querySelector('[data-n="A-13"]').textContent=`지금까지 기록 ${trip.entries.length}개는 남습니다`;}
+  $('undo').hidden=on||!done;
+  if(done){$('undo').textContent='';$('undo').append('방금 끝낸 '+done.place+' 여행',document.createElement('br'),'↩ 다시 이어 쓰기');}
+  show('a');save();
+}
+function openB(isEdit){
+  edit=isEdit;const t=isEdit?trip:null;
+  $('place').value=t?t.place:'';$('date').value=t?t.date:today();$('kind').value=t?t.kind:'';$('with').value=t?t.with:'';
+  $('err').hidden=true;document.querySelector('[data-n="B-1"]').textContent=isEdit?'여행 정보 고치기':'여행 시작';
+  $('go').textContent=isEdit?'저장하고 돌아가기':'기록 시작';$('prev').hidden=!isEdit;show('b');
+}
+function el(tag,cls,n,text){const e=document.createElement(tag);if(cls)e.className=cls;if(n)e.dataset.n=n;e.textContent=text;return e;}
+function render(){
+  const t=trip,h=t.here;
+  $('ttl').textContent=t.place+' 여행';$('since').textContent=md(t.date)+' 출발';
+  $('loc').textContent=t.loc?'✔ 위치 담기 켜짐':'위치 담기 꺼짐';$('loc').classList.toggle('off',!t.loc);
+  $('here').classList.toggle('moved',t.moved);
+  $('hlb').textContent=t.moved?'자리를 옮기셨나요?':'📍 지금 있는 곳';
+  $('hnm').textContent=t.moved?'새 장소':(h.name?(h.stay?'🏨 ':'')+h.name:'아직 안 적음');
+  $('chg').textContent=(t.moved||!h.name)?'장소 적기':'바꾸기';
+  $('empty').hidden=!!t.entries.length;$('list').textContent='';
+  const sorted=[...t.entries].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).reverse();
+  const groups=[];sorted.forEach(e=>{const g=groups[groups.length-1];
+    if(g&&g.date===e.date&&g.place===e.place)g.list.push(e);else groups.push({date:e.date,place:e.place,list:[e]});});
+  let day='',i=0;
+  groups.forEach(g=>{
+    if(g.date!==day){day=g.date;$('list').append(el('p','day','C-50-'+(i+1),md(day)));}
+    const card=el('div','card','',''),tr=(g.list.find(e=>e.transport)||{}).transport,stay=g.list.some(e=>e.stay);
+    card.append(el('p','h','C-51-'+(i+1),(stay?'🏨 ':'📍 ')+(g.place||'장소 안 적음')));
+    if(tr)card.append(el('p','','C-52-'+(i+1),'타고 온 것: '+tr));
+    g.list.forEach(e=>{i++;const b=el('button','line','C-53-'+i,'');b.append(el('span','','',e.time+'  '+(e.label||(e.type==='video'?'🎬 영상'+(e.text?' · '+e.text:''):e.type==='audio'?'🎤 음성 '+mmss(e.seconds)+(e.text?' · '+e.text:''):e.type==='text'?'✒️ '+e.text.replace(/\s+/g,' '):'📷 사진 '+e.photos.length+'장'+(e.text?' · '+e.text:'')))),el('b','','','보기 ›'));b.onclick=()=>openE(e);card.append(b);});
+    $('list').append(card);});
+  save();
+}
+function openC(){render();show('c');}
+function openPlace(){
+  const h=trip.here;draft=trip.moved?blank():{...h};
+  $('pname').value=draft.name;
+  $('vl').hidden=!trip.visited.length;$('visited').textContent='';
+  trip.visited.forEach((v,i)=>{const b=el('button','','C-27-'+(i+1),v);b.onclick=()=>$('pname').value=v;$('visited').append(b);});
+  drawChips();$('pw').hidden=false;
+}
+function drawChips(){
+  $('trans').textContent='';
+  TR.forEach((v,i)=>{const b=el('button',draft.transport===v?'on':'','C-28-'+(i+1),(draft.transport===v?'✔ ':'')+v);
+    b.onclick=()=>{draft.transport=draft.transport===v?'':v;drawChips();};$('trans').append(b);});
+  $('stay').classList.toggle('on',draft.stay);$('stay').textContent=(draft.stay?'✔ ':'')+'🏨 오늘 여기서 묵어요';
+}
+$('stay').onclick=()=>{draft.stay=!draft.stay;drawChips();};
+$('psave').onclick=()=>{draft.name=$('pname').value.trim();trip.here={...draft};trip.moved=false;
+  trip.entries.filter(e=>e.pending).forEach(e=>{Object.assign(e,{place:draft.name,transport:draft.transport,stay:draft.stay,pending:!draft.name});if(e.location&&!trip.here.geo)trip.here.geo=e.location;});
+  if(draft.name&&!trip.visited.includes(draft.name))trip.visited.push(draft.name);$('pw').hidden=true;render();};
+$('pcancel').onclick=()=>$('pw').hidden=true;
+$('chg').onclick=openPlace;
+$('loc').onclick=()=>{trip.loc=!trip.loc;if(!trip.loc)trip.moved=false;render();};
+let cur=null,sel=null,urls=[];
+const dist=(a,b)=>{const r=Math.PI/180,x=(b.lon-a.lon)*r*Math.cos((a.lat+b.lat)*r/2),y=(b.lat-a.lat)*r;return Math.hypot(x,y)*6371000;};
+function locate(e){
+  if(!trip.loc||!navigator.geolocation)return;const t=trip;
+  navigator.geolocation.getCurrentPosition(g=>{
+    e.location={lat:g.coords.latitude,lon:g.coords.longitude,accuracy:Math.round(g.coords.accuracy)};
+    const h=t.here;
+    if(h.geo&&dist(h.geo,e.location)>500){t.here=blank();t.here.geo=e.location;t.moved=true;Object.assign(e,{place:'',transport:'',stay:false,pending:true});}
+    else if(!h.geo)h.geo=e.location;
+    if(trip===t)render();else save();
+  },()=>{},{enableHighAccuracy:true,timeout:15000,maximumAge:30000});
+}
+$('cam').onchange=async()=>{
+  const f=$('cam').files[0];$('cam').value='';if(!f||!trip)return;
+  const id=newId();
+  try{await putPhoto(id,f);}catch(x){alert('사진을 저장하지 못했습니다. 휴대폰 저장 공간을 확인해 주세요');return;}
+  const d=new Date(),h=trip.here;
+  if(!cur){cur={id:newId(),date:today(),time:z(d.getHours())+':'+z(d.getMinutes()),place:h.name,transport:h.transport,stay:h.stay,pending:!h.name,type:'photo',photos:[],text:'',location:null,updatedAt:d.toISOString()};
+    trip.entries.push(cur);$('cap').value='';locate(cur);}
+  cur.photos.push(id);cur.updatedAt=d.toISOString();render();drawPhotos();
+};
+async function drawPhotos(){
+  const e=cur,blobs=await Promise.all(e.photos.map(getPhoto));if(cur!==e)return;
+  urls.forEach(URL.revokeObjectURL);urls=blobs.map(b=>URL.createObjectURL(b));
+  $('pt').textContent=(e.place||'사진')+(e.place?' · 사진 ':' ')+e.photos.length+'장';
+  $('pmsg').textContent='✔ 저장되었습니다. 누르면 크게 봅니다';
+  $('thumbs').textContent='';
+  urls.forEach((u,i)=>{const b=document.createElement('button');b.dataset.n='C-62-'+(i+1);const m=new Image();m.src=u;m.alt='사진 '+(i+1);b.append(m);
+    b.onclick=()=>{sel=i;$('big').src=u;$('pv').hidden=false;};$('thumbs').append(b);});
+  $('ph').hidden=false;
+}
+const shoot=()=>$('cam').click();
+let picks=[],iurls=[];
+async function takenAt(f){
+  const head=new TextDecoder('latin1').decode(await f.slice(0,262144).arrayBuffer());
+  const m=head.match(/(19|20)\d\d:[01]\d:[0-3]\d [0-2]\d:[0-5]\d:[0-5]\d/g);
+  if(m){const v=m.sort()[0];return {date:v.slice(0,10).replace(/:/g,'-'),time:v.slice(11,16),exif:true};}
+  const d=new Date(f.lastModified);
+  return {date:d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate()),time:z(d.getHours())+':'+z(d.getMinutes()),exif:false};
+}
+$('imp').onclick=()=>{$('pm').hidden=true;$('gal').click();};
+$('gal').onchange=async()=>{
+  const files=[...$('gal').files];$('gal').value='';if(!files.length||!trip)return;
+  picks=await Promise.all(files.map(async f=>({f,...await takenAt(f)})));
+  picks.sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+  iurls.forEach(URL.revokeObjectURL);iurls=picks.map(x=>URL.createObjectURL(x.f));
+  $('it').textContent='불러온 사진 '+picks.length+'장';$('ithumbs').textContent='';
+  iurls.forEach((u,i)=>{const m=new Image();m.src=u;m.alt='사진 '+(i+1);m.dataset.n='C-81-'+(i+1);m.style.width='100%';m.style.objectFit='cover';$('ithumbs').append(m);});
+  const days=new Set(picks.map(x=>x.date)).size;
+  $('one').hidden=days>1;$('idate').value=picks[0].date;$('itime').value=picks[0].time;
+  const guess=picks.some(x=>!x.exif);
+  $('multi').hidden=days===1&&!guess;
+  $('multi').textContent=[days>1?days+'일치 사진입니다. 날짜별로 나눠 담습니다.':'',guess?'찍은 시각이 없는 사진이 있습니다. 파일 날짜라서 다를 수 있습니다.':''].join(' ').trim();
+  $('iplace').value='';$('icap').value='';$('ichips').textContent='';
+  trip.visited.forEach((v,i)=>{const b=el('button','','C-88-'+(i+1),v);b.onclick=()=>$('iplace').value=v;$('ichips').append(b);});
+  $('im').hidden=false;$('im').scrollTop=0;
+};
+$('ino').onclick=()=>$('im').hidden=true;
+$('iok').onclick=async()=>{
+  $('iok').disabled=true;
+  const place=$('iplace').value.trim(),text=$('icap').value.trim(),one=!$('one').hidden,by={},added=[];
+  try{
+    for(const x of picks){
+      const date=one?($('idate').value||x.date):x.date,id=newId();await putPhoto(id,x.f);added.push(id);
+      (by[date]||(by[date]={id:newId(),date,time:one?($('itime').value||x.time):x.time,place,transport:'',stay:false,pending:false,type:'photo',photos:[],text,location:null,imported:true,updatedAt:new Date().toISOString()})).photos.push(id);
+    }
+    trip.entries.push(...Object.values(by));if(place&&!trip.visited.includes(place))trip.visited.push(place);
+    $('im').hidden=true;render();saved(Object.values(by)[0]);
+  }catch(x){await Promise.all(added.map(delPhoto));alert('사진을 담지 못했습니다. 휴대폰 저장 공간을 확인해 주세요');}
+  $('iok').disabled=false;
+};
+document.querySelector('[data-k="photo"]').onclick=()=>{$('pm').hidden=false;};
+$('pcam').onclick=()=>{$('pm').hidden=true;cur=null;shoot();};
+$('pmcancel').onclick=()=>{$('pm').hidden=true;};
+$('again').onclick=shoot;
+$('cap').oninput=()=>{if(cur){cur.text=$('cap').value.trim();cur.updatedAt=new Date().toISOString();render();}};
+$('pdone').onclick=()=>{const e=cur;cur=null;$('ph').hidden=true;if(e)saved(e);};
+$('pclose').onclick=()=>$('pv').hidden=true;
+$('pdel').onclick=()=>$('pq').hidden=false;
+$('pno').onclick=()=>$('pq').hidden=true;
+$('pyes').onclick=async()=>{if(!$('ed').hidden)return dropEPhoto();const [id]=cur.photos.splice(sel,1);await delPhoto(id);$('pq').hidden=true;$('pv').hidden=true;
+  if(!cur.photos.length){trip.entries.splice(trip.entries.indexOf(cur),1);cur=null;$('ph').hidden=true;render();}else{render();drawPhotos();}};
+// 글 남기기: 적는 중인 글은 trip.note에 바로 저장해 앱이 닫혀도 남는다
+function openText(){
+  const d=new Date(),n=trip.note||{at:d.getTime(),date:today(),time:z(d.getHours())+':'+z(d.getMinutes()),here:trip.moved?blank():{...trip.here},text:''};
+  draft.note=n;$('tbody').value=n.text;$('terr').hidden=true;
+  const p=n.here.name||trip.here.name;$('tt').textContent=p?p+'에서 남기는 글':'글 남기기';
+  $('tx').hidden=false;$('tbody').focus();
+}
+const closeText=()=>{delete trip.note;$('tbody').blur();$('tx').hidden=true;$('tq').hidden=true;render();};
+$('tbody').oninput=()=>{$('terr').hidden=true;if($('tbody').value.trim()){draft.note.text=$('tbody').value;trip.note=draft.note;}else delete trip.note;save();};
+$('tsave').onclick=()=>{
+  const text=$('tbody').value.trim();if(!text){$('terr').hidden=false;$('tbody').focus();return;}
+  const n=draft.note,h=n.here.name?n.here:(trip.moved?blank():trip.here);
+  const e={id:newId(),date:n.date,time:n.time,place:h.name,transport:h.transport,stay:h.stay,pending:!h.name,type:'text',photos:[],text,location:null,updatedAt:new Date().toISOString()};
+  trip.entries.push(e);closeText();saved(e);
+  if(Date.now()-n.at<600000)locate(e);
+};
+$('tcancel').onclick=()=>{if($('tbody').value.trim())$('tq').hidden=false;else closeText();};
+$('tno').onclick=()=>$('tq').hidden=true;
+$('tyes').onclick=closeText;
+document.querySelector('[data-k="text"]').onclick=openText;
+// 음성 남기기: 녹음 중 5초마다 저장해 앱이 닫혀도 거기까지 남는다 (trip.rec)
+let MAX=600,mr=null,timer=null,lock=null,starting=0,audio=null,again=false;
+const mmss=n=>Math.floor(n/60)+':'+z(n%60);
+async function startVoice(){
+  const my=++starting;
+  $('vt').textContent='마이크 준비 중';$('vtime').textContent='0:00';$('vstop').hidden=true;$('vwait').hidden=false;$('vr').hidden=false;
+  let stream,r;
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:true});r=new MediaRecorder(stream);}
+  catch(x){if(stream)stream.getTracks().forEach(t=>t.stop());if(my===starting){$('vr').hidden=true;$('ve').hidden=false;}return;}
+  if(my!==starting){stream.getTracks().forEach(t=>t.stop());return;}
+  const t=trip,d=new Date(),chunks=[],blob=()=>new Blob(chunks,{type:r.mimeType});
+  const n={id:newId(),at:d.getTime(),date:today(),time:z(d.getHours())+':'+z(d.getMinutes()),here:t.moved?blank():{...t.here},seconds:0,memo:''};
+  let saved=0,writing=Promise.resolve();
+  const keepNow=()=>{const b=blob();if(!b.size)return;writing=writing.then(()=>putPhoto(n.id,b)).then(()=>{t.rec=n;save();}).catch(()=>{});};
+  r.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);if(r.state==='recording'&&n.seconds-saved>=5){saved=n.seconds;keepNow();}};
+  r.onstop=async()=>{
+    clearInterval(timer);stream.getTracks().forEach(x=>x.stop());if(lock){lock.release().catch(()=>{});lock=null;}mr=null;
+    n.seconds=Math.max(1,Math.round((Date.now()-n.at)/1000));n.seconds=Math.min(n.seconds,MAX);
+    await writing;
+    try{if(!blob().size)throw 0;await putPhoto(n.id,blob());}catch(x){$('vr').hidden=true;alert('녹음을 저장하지 못했습니다. 휴대폰 저장 공간을 확인해 주세요');return;}
+    t.rec=n;save();if(trip===t)showVoice();
+  };
+  mr=r;r.start(1000);
+  $('vt').textContent='● 녹음 중';$('vstop').hidden=false;$('vwait').hidden=true;
+  timer=setInterval(()=>{n.seconds=Math.floor((Date.now()-n.at)/1000);$('vtime').textContent=mmss(Math.min(n.seconds,MAX));if(n.seconds>=MAX)stopVoice();},250);
+  if(navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>{if(mr===r)lock=l;else l.release();}).catch(()=>{});
+}
+function stopVoice(){if(mr&&mr.state!=='inactive')mr.stop();}
+function stopPlay(){if(audio){audio.pause();URL.revokeObjectURL(audio.src);audio=null;}if(trip&&trip.rec)$('vplay').textContent='▶ 들어 보기  '+mmss(trip.rec.seconds);}
+function showVoice(){
+  const n=trip.rec,p=n.here.name||trip.here.name;
+  $('vr').hidden=true;stopPlay();$('vst').textContent=p?p+'에서 남긴 음성':'남긴 음성';$('vmemo').value=n.memo;$('vs').hidden=false;
+}
+const closeVoice=()=>{stopPlay();$('vmemo').blur();$('vs').hidden=true;$('vq').hidden=true;};
+async function dropVoice(){const id=trip.rec.id;closeVoice();delete trip.rec;save();await delPhoto(id);}
+document.querySelector('[data-k="voice"]').onclick=()=>trip.rec?showVoice():startVoice();
+$('vstop').onclick=stopVoice;
+$('vwait').onclick=()=>{starting++;$('vr').hidden=true;};
+$('veok').onclick=()=>$('ve').hidden=true;
+$('vplay').onclick=async()=>{
+  if(audio){stopPlay();return;}
+  const b=await getPhoto(trip.rec.id);if(!b||audio)return;
+  audio=new Audio(URL.createObjectURL(b));audio.onended=stopPlay;$('vplay').textContent='■ 멈추기';audio.play().catch(stopPlay);
+};
+$('vmemo').oninput=()=>{trip.rec.memo=$('vmemo').value;save();};
+$('vsave').onclick=()=>{
+  const n=trip.rec,h=n.here.name?n.here:(trip.moved?blank():trip.here);
+  const e={id:newId(),date:n.date,time:n.time,place:h.name,transport:h.transport,stay:h.stay,pending:!h.name,type:'audio',photos:[],audio:n.id,seconds:n.seconds,text:n.memo.trim(),location:null,updatedAt:new Date().toISOString()};
+  trip.entries.push(e);closeVoice();delete trip.rec;render();saved(e);
+  if(Date.now()-n.at<600000+n.seconds*1000)locate(e);
+};
+$('vagain').onclick=()=>{again=true;stopPlay();$('vq').hidden=false;};
+$('vdrop').onclick=()=>{again=false;stopPlay();$('vq').hidden=false;};
+$('vno').onclick=()=>$('vq').hidden=true;
+$('vyes').onclick=async()=>{const re=again;await dropVoice();if(re)startVoice();};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){stopVoice();stopPlay();}});
+// 영상 남기기: 파일은 담지 않고 찍었다는 표시만 남긴다
+document.querySelector('[data-k="video"]').onclick=()=>{
+  const p=trip.moved?'':trip.here.name;$('dt').textContent=p?p+'에서 찍은 영상':'영상 남기기';$('dmemo').value='';$('vd').hidden=false;
+};
+$('dsave').onclick=()=>{
+  const d=new Date(),h=trip.moved?blank():trip.here;
+  const e={id:newId(),date:today(),time:z(d.getHours())+':'+z(d.getMinutes()),place:h.name,transport:h.transport,stay:h.stay,pending:!h.name,type:'video',photos:[],text:$('dmemo').value.trim(),location:null,updatedAt:d.toISOString()};
+  trip.entries.push(e);$('dmemo').blur();$('vd').hidden=true;render();saved(e);locate(e);
+};
+$('dcancel').onclick=()=>{$('dmemo').blur();$('vd').hidden=true;};
+$('cprev').onclick=()=>openB(true);
+$('chome').onclick=()=>{$('lq').textContent=trip.place+' 여행, 어떻게 할까요?';$('lv').hidden=false;};
+$('lcancel').onclick=()=>$('lv').hidden=true;
+$('rest').onclick=home;
+$('fin').onclick=()=>{$('lv').hidden=true;$('fq').textContent=trip.place+' 여행을 마칠까요?';$('fc').hidden=false;};
+$('no').onclick=()=>$('fc').hidden=true;
+$('yes').onclick=()=>{done=trip;trip=null;home();};
+$('undo').onclick=()=>{trip=done;done=null;openC();};
+$('cont').onclick=openC;
+document.querySelector('[data-n="A-3"]').onclick=()=>trip?$('dlg').hidden=false:openB(false);
+$('keep').onclick=()=>$('dlg').hidden=true;
+$('end').onclick=()=>{done=trip;trip=null;openB(false);};
+$('home').onclick=home;
+$('prev').onclick=openC;
+$('go').onclick=()=>{
+  const name=$('place').value.trim();$('err').hidden=!!name;if(!name){$('place').focus();return;}
+  const info={place:name,date:$('date').value||today(),kind:$('kind').value.trim(),with:$('with').value.trim()};
+  if(edit)Object.assign(trip,info);else{trip=newTrip(info);done=null;}
+  openC();
+};
+$('place').oninput=()=>$('err').hidden=true;
+// 저장 띠와 E 기록 보기·고치기
+let last=null,ent=null,was='',eaudio=null,esel=0;
+function saved(e){last=e;$('sv').hidden=false;$('c').classList.add('saved');}
+const unsaved=()=>{$('sv').hidden=true;$('c').classList.remove('saved');};
+for(const b of document.querySelectorAll('.grid button'))b.addEventListener('click',unsaved);
+$('svgo').onclick=()=>openE(last);
+const KIND={photo:'📷 사진 기록',audio:'🎤 음성 기록',text:'✒️ 글 기록',video:'🎬 영상 기록'};
+const form=()=>JSON.stringify([$('ebody').value,$('ememo').value,$('edate').value,$('etime').value,$('eplace').value]);
+function stopE(){if(eaudio){eaudio.pause();URL.revokeObjectURL(eaudio.src);eaudio=null;}if(ent&&ent.type==='audio')$('eplay').textContent='▶ 들어 보기  '+mmss(ent.seconds);}
+function openE(e){
+  if(!trip.entries.includes(e))return;ent=e;unsaved();stopE();
+  $('et').textContent=KIND[e.type];
+  $('ethumbs').hidden=e.type!=='photo';$('eplay').hidden=e.type!=='audio';$('evn').hidden=e.type!=='video';
+  $('etx').hidden=e.type!=='text';$('emm').hidden=e.type==='text';$('eerr').hidden=true;
+  $('ebody').value=e.type==='text'?e.text:'';$('ememo').value=e.type==='text'?'':e.text;
+  $('edate').value=e.date;$('etime').value=e.time;$('eplace').value=e.place;
+  $('echips').textContent='';trip.visited.forEach((v,i)=>{const b=el('button','','E-16-'+(i+1),v);b.onclick=()=>$('eplace').value=v;$('echips').append(b);});
+  if(e.type==='audio')$('eplay').textContent='▶ 들어 보기  '+mmss(e.seconds);
+  if(e.type==='photo')drawE();
+  was=form();$('ed').hidden=false;$('ed').scrollTop=0;
+}
+async function drawE(){
+  const e=ent,blobs=await Promise.all(e.photos.map(getPhoto));if(ent!==e)return;
+  urls.forEach(URL.revokeObjectURL);urls=blobs.map(b=>URL.createObjectURL(b));$('ethumbs').textContent='';
+  urls.forEach((u,i)=>{const b=el('button','','E-2-'+(i+1),''),m=new Image();m.src=u;m.alt='사진 '+(i+1);b.append(m);
+    b.onclick=()=>{esel=i;$('big').src=u;$('pv').hidden=false;};$('ethumbs').append(b);});
+}
+function closeE(){stopE();document.activeElement.blur();for(const d of ['ed','eq','ex'])$(d).hidden=true;ent=null;}
+function removeEntry(){const e=ent;trip.entries.splice(trip.entries.indexOf(e),1);closeE();render();
+  return Promise.all([...e.photos,...(e.audio?[e.audio]:[])].map(delPhoto));}
+async function dropEPhoto(){const [id]=ent.photos.splice(esel,1);ent.updatedAt=new Date().toISOString();$('pq').hidden=true;$('pv').hidden=true;
+  if(!ent.photos.length)await removeEntry();else{render();drawE();}await delPhoto(id);}
+$('eplay').onclick=async()=>{
+  if(eaudio){stopE();return;}
+  const e=ent,b=await getPhoto(e.audio);if(!b||eaudio||ent!==e)return;
+  eaudio=new Audio(URL.createObjectURL(b));eaudio.onended=stopE;$('eplay').textContent='■ 멈추기';eaudio.play().catch(stopE);
+};
+$('ebody').oninput=()=>$('eerr').hidden=true;
+$('esave').onclick=()=>{
+  const e=ent,text=(e.type==='text'?$('ebody'):$('ememo')).value.trim();
+  if(e.type==='text'&&!text){$('eerr').hidden=false;$('ebody').focus();return;}
+  const place=$('eplace').value.trim();
+  if(place!==e.place){const o=trip.entries.find(x=>x!==e&&x.place===place);
+    Object.assign(e,{place,transport:o?o.transport:'',stay:o?o.stay:false,pending:!place});if(place&&!trip.visited.includes(place))trip.visited.push(place);}
+  Object.assign(e,{text,date:$('edate').value||e.date,time:$('etime').value||e.time,updatedAt:new Date().toISOString()});
+  closeE();render();
+};
+$('eclose').onclick=()=>{if(form()!==was){stopE();$('ex').hidden=false;}else closeE();};
+$('xno').onclick=()=>$('ex').hidden=true;
+$('xyes').onclick=closeE;
+$('edel').onclick=()=>{stopE();$('eqd').textContent=ent.type==='video'?'앱의 표시만 지웁니다. 갤러리의 영상은 남습니다':'지우면 되돌릴 수 없습니다';$('eq').hidden=false;};
+$('eno').onclick=()=>$('eq').hidden=true;
+$('eyes').onclick=removeEntry;
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')stopE();});
+// 시안 확인용 예시 자료 (?state=ongoing, demo, moved)
+if(Q){
+  const d=today(),E=(time,place,label,o)=>Object.assign({date:d,time,place,label,transport:'',stay:false},o);
+  trip=newTrip({place:'제주',here:{name:'성산일출봉',transport:'버스',stay:false},visited:['제주공항','성산일출봉'],
+    entries:[E('09:10','제주공항','📷 사진',{transport:'비행기'}),E('11:20','성산일출봉','📷 사진',{transport:'버스'}),
+             E('11:32','성산일출봉','✒️ 바람이 세게 분다',{transport:'버스'}),E('11:40','성산일출봉','🎤 음성 0:25',{transport:'버스'})]});
+  trip.moved=Q==='moved';
+  if(Q==='ongoing')home();else openC();
+}
+if(!NOSAVE){navigator.storage&&navigator.storage.persist&&navigator.storage.persist();
+  db('state','readonly',o=>o.get('now')).then(v=>{if(v){trip=v.trip;done=v.done;}if(trip){openC();if(trip.rec)showVoice();}else home();});}
+</script></body></html>
