@@ -350,7 +350,7 @@ textarea::placeholder{color:#7a847d;font-size:17px}
 const $=id=>document.getElementById(id);
 const Q=new URLSearchParams(location.search).get('state');
 const TR=['자가용','기차','버스','택시','비행기','배','걸어서'];
-let trip=null,done=null,edit=false,draft={};
+let trip=null,done=null,past=[],edit=false,draft={};
 const NOSAVE=location.search!=='';
 const mem=new Map();
 const dbp=NOSAVE?null:new Promise((ok,no)=>{const r=indexedDB.open('balgil',1);
@@ -361,7 +361,7 @@ async function db(store,mode,fn){const d=await dbp;return new Promise((ok,no)=>{
 const putPhoto=(id,f)=>NOSAVE?Promise.resolve(mem.set(id,f)):db('photo','readwrite',o=>o.put(f,id));
 const getPhoto=id=>NOSAVE?Promise.resolve(mem.get(id)):db('photo','readonly',o=>o.get(id));
 const delPhoto=id=>NOSAVE?Promise.resolve(mem.delete(id)):db('photo','readwrite',o=>o.delete(id));
-function save(){if(!NOSAVE)db('state','readwrite',o=>o.put({trip,done},'now')).catch(()=>alert('저장하지 못했습니다. 휴대폰 저장 공간을 확인해 주세요'));}
+function save(){if(!NOSAVE)db('state','readwrite',o=>o.put({trip,done,past},'now')).catch(()=>alert('저장하지 못했습니다. 휴대폰 저장 공간을 확인해 주세요'));}
 const newId=()=>'trip:'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const blank=()=>({name:'',transport:'',stay:false});
 const z=n=>String(n).padStart(2,'0');
@@ -614,7 +614,7 @@ $('prev').onclick=openC;
 $('go').onclick=()=>{
   const name=$('place').value.trim();$('err').hidden=!!name;if(!name){$('place').focus();return;}
   const info={place:name,date:$('date').value||today(),kind:$('kind').value.trim(),with:$('with').value.trim()};
-  if(edit)Object.assign(trip,info);else{trip=newTrip(info);done=null;}
+  if(edit)Object.assign(trip,info);else{if(done)past.push(done);trip=newTrip(info);done=null;}
   openC();
 };
 $('place').oninput=()=>$('err').hidden=true;
@@ -692,6 +692,6 @@ else if(Q){
   if(Q==='ongoing')home();else openC();
 }
 if(!NOSAVE&&!KAKAO){navigator.storage&&navigator.storage.persist&&navigator.storage.persist();
-  db('state','readonly',o=>o.get('now')).then(v=>{if(v){trip=v.trip;done=v.done;}if(trip&&trip.rec){openC();showVoice();}else if(!introSeen())show('i');else if(trip)openC();else home();});}
+  db('state','readonly',o=>o.get('now')).then(v=>{if(v){trip=v.trip;done=v.done;past=v.past||[];}if(trip&&trip.rec){openC();showVoice();}else if(!introSeen())show('i');else if(trip)openC();else home();});}
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
