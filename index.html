@@ -116,7 +116,23 @@ textarea::placeholder{color:#7a847d;font-size:17px}
 #i .nt{font-size:16px;color:#4a574f}
 .bottom #istart{background:#2f6b4a;color:#fff;border:0;font-weight:700}
 .again{display:block;width:fit-content;min-height:56px;margin:10px auto 0;padding:0 14px;background:none;border:0;font-size:19px;color:#2f6b4a;text-decoration:underline;text-underline-offset:4px;white-space:nowrap}
-</style></head><body><main id="i" hidden>
+.grp{border-radius:16px;padding:10px;margin-top:12px}
+.sheet .grp button{margin-top:0}
+.grp.camg{background:#d5e8dc}
+.grp.galg{background:#fbe7ad}
+.pick{margin:8px 0 0;text-align:center;font-size:17px;line-height:1.5}
+#k{text-align:center}
+#k p{word-break:keep-all;line-height:1.6}
+#k [data-n="K-2"]{text-align:left}
+#k .how2{background:#fdf3d7;border-radius:14px;padding:12px}
+</style></head><body><main id="k" hidden>
+<h1 data-n="K-1">발길보따리</h1>
+<p data-n="K-2">카카오톡 안에서 주소를 눌러 열린 앱에서 남긴 기록은 저장에 오류가 발생될 수 있습니다. 아래 <b>“인터넷 앱으로 열기”</b>를 눌러 설치한 뒤, 바탕화면에 생기는 <b>“발길보따리”</b> 앱을 열어 주세요.</p>
+<button class="go" id="kopen" data-n="K-3">인터넷 앱으로 열기</button>
+<p class="how2" data-n="K-5">설치하는 법: 열린 화면에서<br><b>⋮ → 홈 화면에 추가 → 설치</b></p>
+<p class="d" data-n="K-4">열리지 않으면 화면 모서리의 ⋮ 에서<br>[다른 브라우저로 열기]를 누르세요.</p>
+</main>
+<main id="i" hidden>
 <img class="big" data-n="I-1" src="icons/icon-192.png" alt="">
 <h1 data-n="I-2">발길보따리</h1>
 <p data-n="I-3">여행의 추억을 담아 두는<br>기록 앱입니다.</p>
@@ -212,8 +228,11 @@ textarea::placeholder{color:#7a847d;font-size:17px}
 </div></div>
 <div class="sheet" id="pm" hidden><div class="box">
 <p class="q" data-n="C-129">사진 남기기</p>
-<button class="keep" id="pcam" data-n="C-130">📷 카메라로 찍기</button>
+<div class="grp camg"><button class="keep" id="pcam" data-n="C-130">📷 카메라로 찍기</button></div>
+<div class="grp galg">
 <button class="more" id="imp" data-n="C-17">🖼 갤러리에서 불러오기</button>
+<p class="pick" id="pick" data-n="C-135" hidden>‘작업 선택’ 창이 나오면<br><b>[파일]</b>을 누르세요</p>
+</div>
 <button class="end" id="pmcancel" data-n="C-131">취소</button>
 </div></div>
 <input type="file" id="cam" accept="image/*" capture="environment" hidden>
@@ -351,7 +370,7 @@ const z=n=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())};
 const md=d=>+d.slice(5,7)+'월 '+(+d.slice(8,10))+'일';
 const newTrip=o=>Object.assign({place:'',date:today(),kind:'',with:'',loc:true,here:blank(),moved:false,visited:[],entries:[]},o);
-function show(id){for(const m of ['i','a','b','c'])$(m).hidden=m!==id;for(const d of ['dlg','sv','ed','eq','ex','pm','pw','lv','fc','ph','pv','pq','im','tx','tq','vr','vs','vq','ve','vd'])$(d).hidden=true;scrollTo(0,0);$('c').classList.remove('saved');}
+function show(id){for(const m of ['k','i','a','b','c'])$(m).hidden=m!==id;for(const d of ['dlg','sv','ed','eq','ex','pm','pw','lv','fc','ph','pv','pq','im','tx','tq','vr','vs','vq','ve','vd'])$(d).hidden=true;scrollTo(0,0);$('c').classList.remove('saved');}
 function home(){
   const on=!!trip;$('cont').hidden=!on;$('guide').hidden=on;$('more').hidden=!(on||done);
   $('ask').textContent=on?'새 추억 담기':'오늘은 무슨 추억을 만들어 볼까요?';
@@ -660,8 +679,14 @@ const introKey=()=>matchMedia('(display-mode: standalone)').matches?'balgil.intr
 const introSeen=()=>{try{return !!localStorage.getItem(introKey())}catch(e){return false}};
 $('istart').onclick=()=>{try{localStorage.setItem(introKey(),'1')}catch(e){}home();};
 $('again-intro').onclick=()=>show('i');
+// 카카오톡 안에서 열면 기록이 따로 저장되므로 폰의 인터넷 앱으로 넘깁니다
+const KAKAO=/KAKAOTALK/i.test(navigator.userAgent),externalUrl=h=>'kakaotalk://web/openExternal?url='+encodeURIComponent(h);
+$('kopen').onclick=()=>{location.href=externalUrl(location.href)};
+// 안드로이드에서는 갤러리를 누르면 '작업 선택' 창이 먼저 뜰 수 있습니다
+$('pick').hidden=!/Android/i.test(navigator.userAgent);
 // 시안 확인용 예시 자료 (?state=ongoing, demo, moved)
-if(Q==='intro')show('i');
+if(KAKAO){show('k');location.href=externalUrl(location.href);}
+else if(Q==='intro')show('i');
 else if(Q){
   const d=today(),E=(time,place,label,o)=>Object.assign({date:d,time,place,label,transport:'',stay:false},o);
   trip=newTrip({place:'제주',here:{name:'성산일출봉',transport:'버스',stay:false},visited:['제주공항','성산일출봉'],
@@ -670,7 +695,7 @@ else if(Q){
   trip.moved=Q==='moved';
   if(Q==='ongoing')home();else openC();
 }
-if(!NOSAVE){navigator.storage&&navigator.storage.persist&&navigator.storage.persist();
+if(!NOSAVE&&!KAKAO){navigator.storage&&navigator.storage.persist&&navigator.storage.persist();
   db('state','readonly',o=>o.get('now')).then(v=>{if(v){trip=v.trip;done=v.done;}if(trip&&trip.rec){openC();showVoice();}else if(!introSeen())show('i');else if(trip)openC();else home();});}
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
