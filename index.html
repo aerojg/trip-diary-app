@@ -8,7 +8,10 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f6f5f0;color:#1f2a24;font-family:"Noto Sans CJK KR",sans-serif;font-size:19px}
-main{max-width:480px;margin:0 auto;padding:18px 16px 28px}
+main{position:relative;max-width:480px;margin:0 auto;padding:18px 16px 28px}
+.logo{position:absolute;top:14px;right:16px;width:72px;height:72px;border-radius:18px}
+#b .logo,#c .logo{width:56px;height:56px;border-radius:14px}
+#b h1,#c h1{padding-right:64px}
 h1{margin:6px 0 0;font-size:34px}
 .sub{margin:0 0 16px;font-size:19px;color:#4a574f;white-space:nowrap}
 h1 small{font-size:16px;font-weight:400;color:#56635b}
@@ -103,8 +106,30 @@ textarea::placeholder{color:#7a847d;font-size:17px}
 #sv button{width:auto;flex:none;min-height:56px;padding:0 10px;background:#fff;color:#1f2a24;border:0;font-size:18px;font-weight:700;white-space:nowrap}
 #c.saved{padding-bottom:190px}
 #ed textarea{min-height:150px}
-.copy{margin:26px 0 0;text-align:center;font-size:14px;line-height:1.5;color:#5f5a52}
-</style></head><body><main id="a">
+.copy{margin:14px 0 0;text-align:center;font-size:14px;line-height:1.5;color:#5f5a52}
+#i{padding-bottom:104px;text-align:center}
+#i .big{display:block;width:120px;height:120px;border-radius:30px;margin:0 auto}
+#i h1{margin-top:8px}
+#i p{word-break:keep-all;margin:10px 0 0;line-height:1.5}
+#i .it{background:#fff;border:1px solid #cfccc0;border-radius:14px;padding:8px 12px;text-align:left;font-size:18px}
+#i .it small{display:block;font-size:15px;color:#56635b}
+#i .nt{font-size:16px;color:#4a574f}
+.bottom #istart{background:#2f6b4a;color:#fff;border:0;font-weight:700}
+.again{display:block;width:fit-content;min-height:56px;margin:10px auto 0;padding:0 14px;background:none;border:0;font-size:19px;color:#2f6b4a;text-decoration:underline;text-underline-offset:4px;white-space:nowrap}
+</style></head><body><main id="i" hidden>
+<img class="big" data-n="I-1" src="icons/icon-192.png" alt="">
+<h1 data-n="I-2">발길보따리</h1>
+<p data-n="I-3">여행의 추억을 담아 두는<br>기록 앱입니다.</p>
+<p class="it" data-n="I-4">📷 <b>사진</b><small>바로 찍거나 갤러리에서 불러옵니다</small></p>
+<p class="it" data-n="I-5">🎤 <b>음성</b><small>말로 남깁니다</small></p>
+<p class="it" data-n="I-6">✒️ <b>글</b><small>느낀 것을 적어 둡니다</small></p>
+<p class="it" data-n="I-7">🎬 <b>영상</b><small>찍은 때와 곳을 표시해 둡니다</small></p>
+<p class="nt" data-n="I-8">무료이며 로그인이 없습니다.<br>기록은 내 휴대폰에만 저장됩니다.<br>앱 데이터를 지우면 기록도 사라집니다.</p>
+<p class="nt" data-n="I-9">지금은 여행 기록만 됩니다.<br>산행·맛집·모임은 준비 중입니다.</p>
+<div class="bottom"><button id="istart" data-n="I-10">초기화면으로</button></div>
+</main>
+<main id="a">
+<img class="logo" data-n="A-19" src="icons/icon-192.png" alt="">
 <h1 data-n="A-1">발길보따리</h1>
 <p class="sub" data-n="A-11">보고 느낀 것을 담아 두세요</p>
 <button id="cont" data-n="A-7" hidden><b>▶ 이어서 기록</b><span data-n="A-8">여행 · 충주 · 기록 3개</span></button>
@@ -116,6 +141,7 @@ textarea::placeholder{color:#7a847d;font-size:17px}
 <button class="type" data-n="A-16" disabled><span class="ico">🎉</span><span><b>모임·행사</b><span class="d">준비 중</span></span></button>
 <p class="guide" id="guide" data-n="A-6">하나를 눌러 시작하세요</p>
 <div class="row" id="more" hidden><button data-n="A-9">지난 추억</button><button data-n="A-10">내보내기</button></div>
+<button class="again" id="again-intro" data-n="A-20">앱 소개 다시 보기</button>
 <p class="copy" data-n="A-18">Copyright (c) 2026 aerojg.<br>All rights reserved. See LICENSE.</p>
 </main>
 <div id="dlg" hidden><div class="box">
@@ -125,6 +151,7 @@ textarea::placeholder{color:#7a847d;font-size:17px}
 <button class="end" id="end" data-n="A-15">끝내고 새로 시작</button>
 </div></div>
 <main id="b" hidden>
+<img class="logo" data-n="B-14" src="icons/icon-192.png" alt="">
 <h1 data-n="B-1">여행 시작</h1>
 <label for="place" data-n="B-2">여행지</label>
 <input id="place" data-n="B-3" placeholder="예: 제주, 일본 오사카" autocomplete="off">
@@ -139,6 +166,7 @@ textarea::placeholder{color:#7a847d;font-size:17px}
 <div class="bottom"><button id="prev" data-n="B-13" hidden>이전</button><button id="home" data-n="B-12">처음으로</button></div>
 </main>
 <main id="c" hidden>
+<img class="logo" data-n="C-134" src="icons/icon-192.png" alt="">
 <h1 id="ttl" data-n="C-1"></h1>
 <p class="since" id="since" data-n="C-2"></p>
 <div class="here" id="here">
@@ -323,7 +351,7 @@ const z=n=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())};
 const md=d=>+d.slice(5,7)+'월 '+(+d.slice(8,10))+'일';
 const newTrip=o=>Object.assign({place:'',date:today(),kind:'',with:'',loc:true,here:blank(),moved:false,visited:[],entries:[]},o);
-function show(id){for(const m of ['a','b','c'])$(m).hidden=m!==id;for(const d of ['dlg','sv','ed','eq','ex','pm','pw','lv','fc','ph','pv','pq','im','tx','tq','vr','vs','vq','ve','vd'])$(d).hidden=true;scrollTo(0,0);$('c').classList.remove('saved');}
+function show(id){for(const m of ['i','a','b','c'])$(m).hidden=m!==id;for(const d of ['dlg','sv','ed','eq','ex','pm','pw','lv','fc','ph','pv','pq','im','tx','tq','vr','vs','vq','ve','vd'])$(d).hidden=true;scrollTo(0,0);$('c').classList.remove('saved');}
 function home(){
   const on=!!trip;$('cont').hidden=!on;$('guide').hidden=on;$('more').hidden=!(on||done);
   $('ask').textContent=on?'새 추억 담기':'오늘은 무슨 추억을 만들어 볼까요?';
@@ -627,8 +655,14 @@ $('edel').onclick=()=>{stopE();$('eqd').textContent=ent.type==='video'?'앱의 �
 $('eno').onclick=()=>$('eq').hidden=true;
 $('eyes').onclick=removeEntry;
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')stopE();});
+// 앱 소개: 처음 한 번만 보입니다. 설치한 앱은 인터넷 창과 따로 한 번 더 보입니다
+const introKey=()=>matchMedia('(display-mode: standalone)').matches?'balgil.intro.app':'balgil.intro';
+const introSeen=()=>{try{return !!localStorage.getItem(introKey())}catch(e){return false}};
+$('istart').onclick=()=>{try{localStorage.setItem(introKey(),'1')}catch(e){}home();};
+$('again-intro').onclick=()=>show('i');
 // 시안 확인용 예시 자료 (?state=ongoing, demo, moved)
-if(Q){
+if(Q==='intro')show('i');
+else if(Q){
   const d=today(),E=(time,place,label,o)=>Object.assign({date:d,time,place,label,transport:'',stay:false},o);
   trip=newTrip({place:'제주',here:{name:'성산일출봉',transport:'버스',stay:false},visited:['제주공항','성산일출봉'],
     entries:[E('09:10','제주공항','📷 사진',{transport:'비행기'}),E('11:20','성산일출봉','📷 사진',{transport:'버스'}),
@@ -637,6 +671,6 @@ if(Q){
   if(Q==='ongoing')home();else openC();
 }
 if(!NOSAVE){navigator.storage&&navigator.storage.persist&&navigator.storage.persist();
-  db('state','readonly',o=>o.get('now')).then(v=>{if(v){trip=v.trip;done=v.done;}if(trip){openC();if(trip.rec)showVoice();}else home();});}
+  db('state','readonly',o=>o.get('now')).then(v=>{if(v){trip=v.trip;done=v.done;}if(trip&&trip.rec){openC();showVoice();}else if(!introSeen())show('i');else if(trip)openC();else home();});}
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
