@@ -26,4 +26,6 @@ Copyright (c) 2026 aerojg. All rights reserved.
 
 ## 앱 주소
 
-[공개 준비가 끝나면 적습니다.]
+https://aerojg.github.io/trip-diary-app/
+
+휴대폰 크롬에서 연 뒤 메뉴의 "홈 화면에 추가" 또는 "앱 설치"를 누르면 아이콘이 생깁니다.

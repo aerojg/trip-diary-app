@@ -2,6 +2,9 @@
 <!-- Copyright (c) 2026 aerojg. All rights reserved. See LICENSE. -->
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>발길보따리</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2f6b4a">
+<link rel="icon" href="icons/icon-192.png">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f6f5f0;color:#1f2a24;font-family:"Noto Sans CJK KR",sans-serif;font-size:19px}
@@ -635,4 +638,5 @@ if(Q){
 }
 if(!NOSAVE){navigator.storage&&navigator.storage.persist&&navigator.storage.persist();
   db('state','readonly',o=>o.get('now')).then(v=>{if(v){trip=v.trip;done=v.done;}if(trip){openC();if(trip.rec)showVoice();}else home();});}
+if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
