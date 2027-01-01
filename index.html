@@ -366,8 +366,10 @@ const newId=()=>'trip:'+Date.now().toString(36)+Math.random().toString(36).slice
 const blank=()=>({name:'',transport:'',stay:false});
 const z=n=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())};
+// 만든 시각은 기록한 곳의 시간대를 붙여 남깁니다 (예: 2027-01-01T09:10:00+09:00)
+const stamp=(d=new Date())=>{const o=-d.getTimezoneOffset(),a=Math.abs(o);return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'T'+z(d.getHours())+':'+z(d.getMinutes())+':'+z(d.getSeconds())+(o<0?'-':'+')+z(a/60|0)+':'+z(a%60)};
 const md=d=>+d.slice(5,7)+'월 '+(+d.slice(8,10))+'일';
-const newTrip=o=>Object.assign({place:'',date:today(),kind:'',with:'',loc:true,here:blank(),moved:false,visited:[],entries:[]},o);
+const newTrip=o=>Object.assign({id:newId(),place:'',date:today(),kind:'',with:'',loc:true,here:blank(),moved:false,visited:[],entries:[]},o);
 function show(id){for(const m of ['k','i','a','b','c'])$(m).hidden=m!==id;for(const d of ['dlg','sv','ed','eq','ex','pm','pw','lv','fc','ph','pv','pq','im','tx','tq','vr','vs','vq','ve','vd'])$(d).hidden=true;scrollTo(0,0);$('c').classList.remove('saved');}
 function home(){
   const on=!!trip;$('cont').hidden=!on;$('guide').hidden=on;$('more').hidden=!(on||done);
@@ -446,9 +448,9 @@ $('cam').onchange=async()=>{
   const id=newId();
   try{await putPhoto(id,f);}catch(x){alert('사진을 저장하지 못했습니다. 휴대폰 저장 공간을 확인해 주세요');return;}
   const d=new Date(),h=trip.here;
-  if(!cur){cur={id:newId(),date:today(),time:z(d.getHours())+':'+z(d.getMinutes()),place:h.name,transport:h.transport,stay:h.stay,pending:!h.name,type:'photo',photos:[],text:'',location:null,updatedAt:d.toISOString()};
+  if(!cur){cur={id:newId(),date:today(),time:z(d.getHours())+':'+z(d.getMinutes()),place:h.name,transport:h.transport,stay:h.stay,pending:!h.name,type:'photo',photos:[],times:{},text:'',location:null,createdAt:stamp(d),updatedAt:stamp(d)};
     trip.entries.push(cur);$('cap').value='';locate(cur);}
-  cur.photos.push(id);cur.updatedAt=d.toISOString();render();drawPhotos();
+  cur.photos.push(id);(cur.times||(cur.times={}))[id]=stamp(d);cur.updatedAt=stamp(d);render();drawPhotos();
 };
 async function drawPhotos(){
   const e=cur,blobs=await Promise.all(e.photos.map(getPhoto));if(cur!==e)return;
@@ -493,7 +495,11 @@ $('iok').onclick=async()=>{
   try{
     for(const x of picks){
       const date=one?($('idate').value||x.date):x.date,id=newId();await putPhoto(id,x.f);added.push(id);
-      (by[date]||(by[date]={id:newId(),date,time:one?($('itime').value||x.time):x.time,place,transport:'',stay:false,pending:false,type:'photo',photos:[],text,location:null,imported:true,updatedAt:new Date().toISOString()})).photos.push(id);
+      const e=by[date]||(by[date]={id:newId(),date,time:one?($('itime').value||x.time):x.time,place,transport:'',stay:false,pending:false,type:'photo',photos:[],times:{},text,location:null,imported:true,createdAt:stamp(),updatedAt:stamp()});
+      e.photos.push(id);
+      // 사진에 찍은 시각이 있을 때만 남깁니다. 한 장을 불러오며 날짜·시각을 고쳤으면 고친 값을 씁니다
+      const fix=one&&picks.length===1&&($('idate').value!==x.date||$('itime').value!==x.time);
+      if(x.exif||fix)e.times[id]=(fix?date+'T'+($('itime').value||x.time):x.date+'T'+x.time)+':00';
     }
     trip.entries.push(...Object.values(by));if(place&&!trip.visited.includes(place))trip.visited.push(place);
     $('im').hidden=true;render();saved(Object.values(by)[0]);
@@ -504,7 +510,7 @@ document.querySelector('[data-k="photo"]').onclick=()=>{$('pm').hidden=false;};
 $('pcam').onclick=()=>{$('pm').hidden=true;cur=null;shoot();};
 $('pmcancel').onclick=()=>{$('pm').hidden=true;};
 $('again').onclick=shoot;
-$('cap').oninput=()=>{if(cur){cur.text=$('cap').value.trim();cur.updatedAt=new Date().toISOString();render();}};
+$('cap').oninput=()=>{if(cur){cur.text=$('cap').value.trim();cur.updatedAt=stamp();render();}};
 $('pdone').onclick=()=>{const e=cur;cur=null;$('ph').hidden=true;if(e)saved(e);};
 $('pclose').onclick=()=>$('pv').hidden=true;
 $('pdel').onclick=()=>$('pq').hidden=false;
@@ -523,7 +529,7 @@ $('tbody').oninput=()=>{$('terr').hidden=true;if($('tbody').value.trim()){draft.
 $('tsave').onclick=()=>{
   const text=$('tbody').value.trim();if(!text){$('terr').hidden=false;$('tbody').focus();return;}
   const n=draft.note,h=n.here.name?n.here:(trip.moved?blank():trip.here);
-  const e={id:newId(),date:n.date,time:n.time,place:h.name,transport:h.transport,stay:h.stay,pending:!h.name,type:'text',photos:[],text,location:null,updatedAt:new Date().toISOString()};
+  const e={id:newId(),date:n.date,time:n.time,place:h.name,transport:h.transport,stay:h.stay,pending:!h.name,type:'text',photos:[],text,location:null,createdAt:stamp(),updatedAt:stamp()};
   trip.entries.push(e);closeText();saved(e);
   if(Date.now()-n.at<600000)locate(e);
 };
@@ -578,7 +584,7 @@ $('vplay').onclick=async()=>{
 $('vmemo').oninput=()=>{trip.rec.memo=$('vmemo').value;save();};
 $('vsave').onclick=()=>{
   const n=trip.rec,h=n.here.name?n.here:(trip.moved?blank():trip.here);
-  const e={id:newId(),date:n.date,time:n.time,place:h.name,transport:h.transport,stay:h.stay,pending:!h.name,type:'audio',photos:[],audio:n.id,seconds:n.seconds,text:n.memo.trim(),location:null,updatedAt:new Date().toISOString()};
+  const e={id:newId(),date:n.date,time:n.time,place:h.name,transport:h.transport,stay:h.stay,pending:!h.name,type:'audio',photos:[],audio:n.id,seconds:n.seconds,text:n.memo.trim(),location:null,createdAt:stamp(new Date(n.at)),updatedAt:stamp()};
   trip.entries.push(e);closeVoice();delete trip.rec;render();saved(e);
   if(Date.now()-n.at<600000+n.seconds*1000)locate(e);
 };
@@ -593,7 +599,7 @@ document.querySelector('[data-k="video"]').onclick=()=>{
 };
 $('dsave').onclick=()=>{
   const d=new Date(),h=trip.moved?blank():trip.here;
-  const e={id:newId(),date:today(),time:z(d.getHours())+':'+z(d.getMinutes()),place:h.name,transport:h.transport,stay:h.stay,pending:!h.name,type:'video',photos:[],text:$('dmemo').value.trim(),location:null,updatedAt:d.toISOString()};
+  const e={id:newId(),date:today(),time:z(d.getHours())+':'+z(d.getMinutes()),place:h.name,transport:h.transport,stay:h.stay,pending:!h.name,type:'video',photos:[],text:$('dmemo').value.trim(),location:null,createdAt:stamp(d),updatedAt:stamp(d)};
   trip.entries.push(e);$('dmemo').blur();$('vd').hidden=true;render();saved(e);locate(e);
 };
 $('dcancel').onclick=()=>{$('dmemo').blur();$('vd').hidden=true;};
@@ -603,12 +609,12 @@ $('lcancel').onclick=()=>$('lv').hidden=true;
 $('rest').onclick=home;
 $('fin').onclick=()=>{$('lv').hidden=true;$('fq').textContent=trip.place+' 여행을 마칠까요?';$('fc').hidden=false;};
 $('no').onclick=()=>$('fc').hidden=true;
-$('yes').onclick=()=>{done=trip;trip=null;home();};
-$('undo').onclick=()=>{trip=done;done=null;openC();};
+$('yes').onclick=()=>{trip.endedAt=stamp();done=trip;trip=null;home();};
+$('undo').onclick=()=>{trip=done;done=null;delete trip.endedAt;openC();};
 $('cont').onclick=openC;
 document.querySelector('[data-n="A-3"]').onclick=()=>trip?$('dlg').hidden=false:openB(false);
 $('keep').onclick=()=>$('dlg').hidden=true;
-$('end').onclick=()=>{done=trip;trip=null;openB(false);};
+$('end').onclick=()=>{trip.endedAt=stamp();done=trip;trip=null;openB(false);};
 $('home').onclick=home;
 $('prev').onclick=openC;
 $('go').onclick=()=>{
@@ -648,7 +654,7 @@ async function drawE(){
 function closeE(){stopE();document.activeElement.blur();for(const d of ['ed','eq','ex'])$(d).hidden=true;ent=null;}
 function removeEntry(){const e=ent;trip.entries.splice(trip.entries.indexOf(e),1);closeE();render();
   return Promise.all([...e.photos,...(e.audio?[e.audio]:[])].map(delPhoto));}
-async function dropEPhoto(){const [id]=ent.photos.splice(esel,1);ent.updatedAt=new Date().toISOString();$('pq').hidden=true;$('pv').hidden=true;
+async function dropEPhoto(){const [id]=ent.photos.splice(esel,1);if(ent.times)delete ent.times[id];ent.updatedAt=stamp();$('pq').hidden=true;$('pv').hidden=true;
   if(!ent.photos.length)await removeEntry();else{render();drawE();}await delPhoto(id);}
 $('eplay').onclick=async()=>{
   if(eaudio){stopE();return;}
@@ -662,7 +668,7 @@ $('esave').onclick=()=>{
   const place=$('eplace').value.trim();
   if(place!==e.place){const o=trip.entries.find(x=>x!==e&&x.place===place);
     Object.assign(e,{place,transport:o?o.transport:'',stay:o?o.stay:false,pending:!place});if(place&&!trip.visited.includes(place))trip.visited.push(place);}
-  Object.assign(e,{text,date:$('edate').value||e.date,time:$('etime').value||e.time,updatedAt:new Date().toISOString()});
+  Object.assign(e,{text,date:$('edate').value||e.date,time:$('etime').value||e.time,updatedAt:stamp()});
   closeE();render();
 };
 $('eclose').onclick=()=>{if(form()!==was){stopE();$('ex').hidden=false;}else closeE();};
@@ -692,6 +698,6 @@ else if(Q){
   if(Q==='ongoing')home();else openC();
 }
 if(!NOSAVE&&!KAKAO){navigator.storage&&navigator.storage.persist&&navigator.storage.persist();
-  db('state','readonly',o=>o.get('now')).then(v=>{if(v){trip=v.trip;done=v.done;past=v.past||[];}if(trip&&trip.rec){openC();showVoice();}else if(!introSeen())show('i');else if(trip)openC();else home();});}
+  db('state','readonly',o=>o.get('now')).then(v=>{if(v){trip=v.trip;done=v.done;past=v.past||[];for(const t of [trip,done,...past])if(t&&!t.id){t.id=newId();save();}}if(trip&&trip.rec){openC();showVoice();}else if(!introSeen())show('i');else if(trip)openC();else home();});}
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
