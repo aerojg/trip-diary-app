@@ -62,6 +62,21 @@ input::placeholder{color:#7a847d;font-size:17px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #hv{padding-bottom:104px}
 #gv{padding-bottom:104px}
+#xv{padding-bottom:104px}
+#xv h2{margin:18px 0 8px;width:fit-content}
+#xlist button{display:block;min-height:68px;margin-top:8px;padding:8px 12px;text-align:left;background:#fff;border:2px solid #7d877f;line-height:1.5}
+#xlist button.on{background:#e3efe7;border:3px solid #2f6b4a}
+#xlist strong{display:block;font-size:20px;word-break:keep-all}
+#xlist small{display:block;font-size:16px;color:#56635b;word-break:keep-all}
+#xv .box2{background:#fff;border:1px solid #cfccc0;border-radius:14px;padding:10px 14px}
+#xv .box2 p{margin:0;font-size:18px;line-height:1.7;word-break:keep-all}
+#xv .box2 p.s{font-size:16px;color:#56635b;margin-top:6px}
+#xdone{margin-top:14px;background:#e3efe7;border:3px solid #2f6b4a;border-radius:16px;padding:12px 14px}
+#xdone p{margin:0;font-size:18px;line-height:1.6;word-break:keep-all}
+#xdone p.h{font-size:21px;font-weight:700}
+#xname{overflow-wrap:anywhere}
+#xdone button{min-height:60px;margin-top:10px;font-size:20px;background:#fff;border:2px solid #7d877f}
+#xv .go:disabled{background:#eceae3;color:#56635b;border:2px dashed #8a958e}
 #gv h1{font-size:28px;word-break:keep-all}
 #gv h2{margin:20px 0 8px;width:fit-content}
 #gv .since{margin:2px 0 0;font-size:18px;color:#56635b}
@@ -259,6 +274,21 @@ textarea::placeholder{color:#7a847d;font-size:17px}
 <input id="gmemo" data-n="G-20" placeholder="예: 바람은 셌지만 좋았다" autocomplete="off">
 <button class="back" id="gundo" data-n="G-22">↩ 여행 다시 이어 쓰기</button>
 <div class="bottom"><button id="gnext" data-n="G-21"></button></div>
+</main>
+<main id="xv" hidden>
+<h1 data-n="F-1">내보내기</h1>
+<h2 data-n="F-2">① 어떤 여행을 담을까요?</h2>
+<div id="xlist"></div>
+<h2 data-n="F-4">② 어디까지 담을까요?</h2>
+<div class="chips" id="xper"></div>
+<div id="xrange"><label for="xfrom" data-n="F-6">시작</label><input type="date" id="xfrom" data-n="F-7">
+<label for="xto" data-n="F-8">끝</label><input type="date" id="xto" data-n="F-9"></div>
+<h2 data-n="F-10">담길 것</h2>
+<div class="box2"><p id="xcnt" data-n="F-11"></p><p class="s" data-n="F-12">사진은 줄여 담고 사진 속 위치는 지웁니다. 영상 파일은 담지 않습니다.</p><p class="s" data-n="F-13">파일에는 장소와 동행이 들어 있습니다. 남에게 보내지 마세요.</p></div>
+<button class="go" id="xgo" data-n="F-14">📦 파일 만들기</button>
+<p class="note" id="xmsg" data-n="F-15" hidden></p>
+<div id="xdone" hidden><p class="h" data-n="F-16">✔ 파일을 만들었습니다</p><p id="xname" data-n="F-17"></p><p data-n="F-18">휴대폰의 ‘다운로드’ 폴더에서 찾으세요</p><button id="xagain" data-n="F-19">파일 다시 받기</button></div>
+<div class="bottom"><button id="xhome" data-n="F-20">처음으로</button></div>
 </main>
 <main id="hv" hidden>
 <h1 data-n="H-1">비용 보기</h1>
@@ -461,7 +491,7 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+z(d.getMonth()+1)
 const stamp=(d=new Date())=>{const o=-d.getTimezoneOffset(),a=Math.abs(o);return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'T'+z(d.getHours())+':'+z(d.getMinutes())+':'+z(d.getSeconds())+(o<0?'-':'+')+z(a/60|0)+':'+z(a%60)};
 const md=d=>+d.slice(5,7)+'월 '+(+d.slice(8,10))+'일';
 const newTrip=o=>Object.assign({id:newId(),place:'',date:today(),kind:'',with:'',loc:true,here:blank(),moved:false,visited:[],entries:[]},o);
-function show(id){for(const m of ['k','i','a','b','c','gv','hv'])$(m).hidden=m!==id;for(const d of ['dlg','sv','ed','eq','ex','pm','pw','lv','fc','ph','pv','pq','im','tx','tq','vr','vs','vq','ve','vd','cs'])$(d).hidden=true;scrollTo(0,0);$('c').classList.remove('saved');}
+function show(id){for(const m of ['k','i','a','b','c','gv','hv','xv'])$(m).hidden=m!==id;for(const d of ['dlg','sv','ed','eq','ex','pm','pw','lv','fc','ph','pv','pq','im','tx','tq','vr','vs','vq','ve','vd','cs'])$(d).hidden=true;scrollTo(0,0);$('c').classList.remove('saved');}
 function home(){
   const on=!!trip;$('cont').hidden=!on;$('guide').hidden=on;$('more').hidden=!(on||done);
   $('ask').textContent=on?'새 추억 담기':'오늘은 무슨 추억을 만들어 볼까요?';
@@ -886,6 +916,114 @@ $('cview').onclick=()=>{hper='all';hby='each';hsort='new';hopen=null;$('hfrom').
 $('hfrom').onchange=$('hto').onchange=()=>{hopen=null;drawCost();};
 $('hprev').onclick=()=>trip?openC():openG(gnew);
 $('hhome').onclick=()=>{if(!trip)return home();openC();$('chome').click();};
+// 내보내기: 글쓰기 프로그램에 넣을 파일(zip)을 만듭니다. 앱의 기록은 읽기만 합니다
+let xsel=null,xper='all',xurl=null,xbusy=false;
+const trips=()=>[trip,done,...[...past].reverse()].filter(Boolean);
+const dates=t=>[t.date,lastDay(t),...t.entries.map(e=>e.date)].sort();
+const span=(a,b)=>a===b?md(a):md(a)+' ~ '+md(b);
+const chosen=()=>{const a=$('xfrom').value,b=$('xto').value;return xsel.entries.filter(e=>xper==='all'||(!a||e.date>=a)&&(!b||e.date<=b));};
+const tally=l=>({n:l.length,photo:l.reduce((a,e)=>a+(e.type==='photo'?e.photos.length:0),0),audio:l.filter(e=>e.type==='audio').length,cost:l.filter(e=>e.type==='cost').length});
+function xreset(){$('xdone').hidden=$('xmsg').hidden=true;}
+function xrange(){const d=dates(xsel);$('xfrom').value=d[0];$('xto').value=d[d.length-1];}
+function drawX(){
+  $('xlist').textContent='';
+  trips().forEach((t,i)=>{const b=el('button',t===xsel?'on':'','F-3-'+(i+1),''),d=dates(t);b.type='button';
+    b.append(el('strong','','',(t===xsel?'✔ ':'')+t.place+' 여행'),el('small','','',(t===trip?'진행 중':'끝낸 여행')+' · '+span(d[0],d[d.length-1])+' · 기록 '+t.entries.length+'개'));
+    b.onclick=()=>{if(xbusy)return;xsel=t;xrange();xreset();drawX();};$('xlist').append(b);});
+  $('xper').textContent='';
+  [['all','전체'],['range','날짜 고르기']].forEach(([k,v],i)=>{const b=el('button',xper===k?'on':'','F-5-'+(i+1),(xper===k?'✔ ':'')+v);b.type='button';b.onclick=()=>{if(xbusy)return;xper=k;xreset();drawX();};$('xper').append(b);});
+  $('xrange').hidden=xper!=='range';
+  const c=tally(chosen());
+  $('xcnt').textContent=c.n?'기록 '+c.n+'건 · 사진 '+c.photo+'장 · 음성 '+c.audio+'개 · 비용 '+c.cost+'건':'이 기간에 기록이 없습니다';
+  $('xgo').disabled=!c.n||xbusy;
+}
+function openX(){xsel=trips()[0];xper='all';xrange();xreset();show('xv');drawX();}
+document.querySelector('[data-n="A-10"]').onclick=openX;
+$('xfrom').onchange=$('xto').onchange=()=>{xreset();drawX();};
+$('xhome').onclick=home;
+$('xagain').onclick=()=>download();
+function download(){const a=document.createElement('a');a.href=xurl.url;a.download=xurl.name;document.body.append(a);a.click();a.remove();}
+const CRC=Array.from({length:256},(_,n)=>{let c=n;for(let k=0;k<8;k++)c=c&1?0xedb88320^(c>>>1):c>>>1;return c>>>0;});
+const crc32=u=>{let c=0xffffffff;for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return (c^0xffffffff)>>>0;};
+// 압축하지 않는 zip (사진·음성은 이미 압축된 파일입니다). 파일 이름은 UTF-8
+async function makeZip(files){
+  const enc=new TextEncoder(),body=[],dir=[],d=new Date();
+  const tm=d.getHours()<<11|d.getMinutes()<<5|d.getSeconds()>>1,dt=(d.getFullYear()-1980)<<9|(d.getMonth()+1)<<5|d.getDate();
+  let off=0,dlen=0;
+  const head=(size,list)=>{const v=new DataView(new ArrayBuffer(size));let p=0;list.forEach(([n,x])=>{n===2?v.setUint16(p,x,true):v.setUint32(p,x,true);p+=n;});return v.buffer;};
+  for(const f of files){
+    const name=enc.encode(f.name),u=new Uint8Array(await f.blob.arrayBuffer()),crc=crc32(u),n=u.length;
+    body.push(head(30,[[4,0x04034b50],[2,20],[2,0x800],[2,0],[2,tm],[2,dt],[4,crc],[4,n],[4,n],[2,name.length],[2,0]]),name,f.blob);
+    dir.push(head(46,[[4,0x02014b50],[2,20],[2,20],[2,0x800],[2,0],[2,tm],[2,dt],[4,crc],[4,n],[4,n],[2,name.length],[2,0],[2,0],[2,0],[2,0],[4,0],[4,off]]),name);
+    off+=30+name.length+n;dlen+=46+name.length;
+  }
+  return new Blob([...body,...dir,head(22,[[4,0x06054b50],[2,0],[2,0],[2,files.length],[2,files.length],[4,dlen],[4,off],[2,0]])],{type:'application/zip'});
+}
+// 사진은 다시 그려서 저장합니다: 긴 쪽 2048, 원본에 든 위치 등 숨은 정보는 남지 않습니다
+async function shrink(blob){
+  const img=await createImageBitmap(blob,{imageOrientation:'from-image'}),k=Math.min(1,2048/Math.max(img.width,img.height)),c=document.createElement('canvas');
+  c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);img.close();
+  const out=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.9));if(!out)throw new Error('jpeg');
+  return {blob:out,width:c.width,height:c.height};
+}
+const zoned=s=>/([+-]\d\d:\d\d|Z)$/.test(s)?s:stamp(new Date(s));
+async function buildExport(t,list,from,to,onStep){
+  const files=[],entries=[];let miss=0,i=0;
+  const sorted=[...list].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+  const total=tally(sorted);
+  const media=(id,type,file,o)=>Object.assign({id,type,file,caption:'',tag:'',takenOn:null,width:null,height:null,seconds:null,transcript:'',private:false},o);
+  const fname=(e,id,ext)=>e.date.replace(/-/g,'')+'_'+e.time.replace(':','')+'_'+id.replace(/[^a-z0-9]/gi,'-')+'.'+ext;
+  for(const e of sorted){
+    const m=[];
+    for(const id of e.type==='photo'?e.photos:[]){
+      onStep(++i,total.photo);
+      try{const p=await shrink(await getPhoto(id)),file='사진/'+fname(e,id,'jpg'),at=(e.times||{})[id];
+        files.push({name:file,blob:p.blob});m.push(media(id,'photo',file,{takenOn:at?at.slice(0,10):null,takenAt:at?zoned(at):null,width:p.width,height:p.height}));
+      }catch(x){miss++;}
+    }
+    if(e.type==='audio'){
+      const b=await getPhoto(e.audio);
+      if(b){const file='음성/'+fname(e,e.audio,/mp4/.test(b.type)?'m4a':/ogg/.test(b.type)?'ogg':'webm');files.push({name:file,blob:b});m.push(media(e.audio,'audio',file,{seconds:e.seconds}));}
+      else miss++;
+    }
+    const at=zoned(e.date+'T'+e.time+':00'),g=e.location;
+    const o={id:e.id,journalId:t.id,date:e.date,time:e.time,createdAt:e.createdAt||at,updatedAt:e.updatedAt||e.createdAt||at,stage:'',tags:e.type==='video'?['video']:[],text:e.text||'',answers:[],
+      location:e.place||g?{name:e.place||'',lat:g?g.lat:null,lon:g?g.lon:null,accuracy:g?g.accuracy:null}:null,weather:null,private:false,media:m,
+      kind:e.type,transport:e.transport||'',stay:!!e.stay};
+    if(e.type==='cost')o.cost={...e.cost};
+    entries.push(o);
+  }
+  const costs=t.entries.filter(e=>e.type==='cost'&&e.date>=from&&e.date<=to),money_={};
+  costs.forEach(e=>money_[e.cost.currency]=Math.round(((money_[e.cost.currency]||0)+e.cost.amount)*100)/100);
+  const ongoing=t===trip;
+  const journal={id:t.id,type:'travel',title:t.place+' 여행',start:t.date,end:ongoing?null:lastDay(t),endedAt:t.endedAt||null,purpose:t.kind||'',
+    place:{name:t.place,region:'',address:'',lat:null,lon:null,private:false},
+    details:{companions:(t.with||'').split(/[,，、·\/]+/).map(x=>x.trim()).filter(Boolean),companionsText:t.with||'',
+      transport:[...new Set(entries.map(e=>e.transport).filter(Boolean))],
+      route:entries.map(e=>e.location&&e.location.name).filter((x,j,a)=>x&&x!==a[j-1]),
+      cost:Object.entries(money_).map(([currency,amount])=>({currency,amount}))},
+    review:{rating:null,summary:t.summary||'',tips:'',sponsored:false}};
+  const json={format:'journal-exchange',v:1,source:{app:'trip-diary-app',appVersion:''},exportedAt:stamp(),part:{index:1,of:1},
+    scope:[{journalId:t.id,from,to}],journals:[journal],entries,attachments:[]};
+  files.unshift({name:'journal.json',blob:new Blob([JSON.stringify(json,null,1)],{type:'application/json'})});
+  return {blob:await makeZip(files),miss};
+}
+$('xgo').onclick=async()=>{
+  if(xbusy)return;const t=xsel,list=chosen(),d=dates(t);
+  const from=xper==='all'?d[0]:$('xfrom').value||d[0],to=xper==='all'?d[d.length-1]:$('xto').value||d[d.length-1];
+  xbusy=true;xreset();drawX();const say=x=>{$('xmsg').textContent=x;$('xmsg').hidden=false;};say('파일을 만드는 중입니다…');
+  try{
+    const r=await buildExport(t,list,from,to,(i,n)=>say('사진 담는 중 '+i+' / '+n));
+    if(xurl)URL.revokeObjectURL(xurl.url);
+    const day=x=>x.replace(/-/g,'');
+    xurl={url:URL.createObjectURL(r.blob),name:'발길보따리_'+t.place.replace(/[\\\/:*?"<>|\s]+/g,'')+'_'+day(from)+(from===to?'':'-'+day(to))+'.zip'};
+    download();
+    $('xname').textContent=xurl.name+' ('+(r.blob.size<1048576?Math.max(1,Math.round(r.blob.size/1024))+'KB':(r.blob.size/1048576).toFixed(1)+'MB')+')';
+    $('xmsg').hidden=true;if(r.miss)say('⚠ 읽지 못한 사진·음성 '+r.miss+'개는 빠졌습니다');$('xdone').hidden=false;
+    $('xdone').scrollIntoView({block:'center'});
+  }catch(x){console.error(x);say('⚠ 파일을 만들지 못했습니다. 휴대폰 저장 공간을 확인해 주세요');}
+  finally{xbusy=false;drawX();}
+};
 // 앱 소개: 처음 한 번만 보입니다. 설치한 앱은 인터넷 창과 따로 한 번 더 보입니다
 const introKey=()=>matchMedia('(display-mode: standalone)').matches?'balgil.intro.app':'balgil.intro';
 const introSeen=()=>{try{return !!localStorage.getItem(introKey())}catch(e){return false}};
