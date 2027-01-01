@@ -61,6 +61,18 @@ input::placeholder{color:#7a847d;font-size:17px}
 .here.moved{background:#fff4d6;border-color:#8a6d1f}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #hv{padding-bottom:104px}
+#gv{padding-bottom:104px}
+#gv h1{font-size:28px;word-break:keep-all}
+#gv h2{margin:20px 0 8px;width:fit-content}
+#gv .since{margin:2px 0 0;font-size:18px;color:#56635b}
+#gv .box2{background:#fff;border:1px solid #cfccc0;border-radius:14px;padding:10px 14px}
+#gv .box2 p{margin:0;font-size:18px;line-height:1.8;word-break:keep-all}
+#gv .box2 p.k{font-size:16px;color:#56635b;margin-top:6px}
+#gv .box2 p.v{display:flex;justify-content:space-between;gap:8px}
+#gv .two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+#gv .two button{min-height:64px;font-size:18px;padding:0 4px;background:#fdf3d7;border:2px solid #8a6d1f}
+#gv .two button:has(+button[hidden]){grid-column:1/-1}
+.bottom #gnext{background:#2f6b4a;color:#fff;border:0;font-weight:700}
 .total{background:#fff;border:2px solid #2f6b4a;border-radius:16px;padding:10px 14px}
 .total p{margin:0;text-align:center}
 .total .lb{font-size:16px;color:#56635b}
@@ -173,6 +185,7 @@ textarea::placeholder{color:#7a847d;font-size:17px}
 <p class="sub" data-n="A-11">보고 느낀 것을 담아 두세요</p>
 <button id="cont" data-n="A-7" hidden><b>▶ 이어서 기록</b><span data-n="A-8">여행 · 충주 · 기록 3개</span></button>
 <button class="back" id="undo" data-n="A-17" hidden></button>
+<button class="back" id="gopen" data-n="A-21" hidden></button>
 <h2 id="ask" data-n="A-2">오늘은 무슨 추억을 만들어 볼까요?</h2>
 <button class="type" data-n="A-3"><span class="ico">🧳</span><span><b>여행</b><span class="d">장소 · 사진 · 글</span></span></button>
 <button class="type" data-n="A-4" disabled><span class="ico">⛰️</span><span><b>산행</b><span class="d">준비 중</span></span></button>
@@ -228,6 +241,25 @@ textarea::placeholder{color:#7a847d;font-size:17px}
 <div id="sv" hidden><p data-n="C-132">✔ 저장했습니다</p><button id="svgo" data-n="C-133">방금 것 보기</button></div>
 <div class="bottom"><button id="cprev" data-n="C-15">이전</button><button id="chome" data-n="C-16">처음으로</button></div>
 </main>
+<main id="gv" hidden>
+<h1 id="gttl" data-n="G-1"></h1>
+<p class="since" id="gper" data-n="G-2"></p>
+<p class="since" id="gwith" data-n="G-3"></p>
+<h2 data-n="G-4">쓴 돈</h2>
+<div class="total"><p class="lb" id="gcnt" data-n="G-5"></p><p class="sum" id="gsum" data-n="G-6"></p></div>
+<div class="box2" id="gmoney" style="margin-top:8px"></div>
+<div class="two"><button id="gadd" data-n="G-11">➕ 빠진 비용</button><button id="gview" data-n="G-12">🧾 자세히 보기</button></div>
+<h2 data-n="G-13">다닌 곳</h2>
+<div class="box2"><p id="gplaces" data-n="G-14"></p></div>
+<h2 data-n="G-15">타고 다닌 것</h2>
+<div class="box2"><p id="gtrans" data-n="G-16"></p></div>
+<h2 data-n="G-17">남긴 기록</h2>
+<div class="box2" id="grec"></div>
+<label for="gmemo" data-n="G-19">한 줄 소감 <small>(선택)</small></label>
+<input id="gmemo" data-n="G-20" placeholder="예: 바람은 셌지만 좋았다" autocomplete="off">
+<button class="back" id="gundo" data-n="G-22">↩ 여행 다시 이어 쓰기</button>
+<div class="bottom"><button id="gnext" data-n="G-21"></button></div>
+</main>
 <main id="hv" hidden>
 <h1 data-n="H-1">비용 보기</h1>
 <div class="total"><p class="lb" id="hcnt" data-n="H-2"></p><p class="sum" id="hsum" data-n="H-3"></p></div>
@@ -280,6 +312,7 @@ textarea::placeholder{color:#7a847d;font-size:17px}
 <label for="ccur" data-n="C-140">화폐</label><select id="ccur" data-n="C-141"></select>
 <label data-n="C-142">항목 <small>(선택)</small></label>
 <div class="chips" id="ccat"></div>
+<div id="cwhen"><label for="cdate" data-n="C-150">날짜</label><input id="cdate" type="date" data-n="C-151"></div>
 <label for="cmemo" data-n="C-144">한 줄 설명 <small>(선택)</small></label><input id="cmemo" data-n="C-145" placeholder="예: 갈치조림 점심" autocomplete="off">
 <button class="go" id="csave" data-n="C-147">저장</button>
 <div class="row"><button id="ccancel" data-n="C-148">취소</button></div>
@@ -420,6 +453,7 @@ const getPhoto=id=>NOSAVE?Promise.resolve(mem.get(id)):db('photo','readonly',o=>
 const delPhoto=id=>NOSAVE?Promise.resolve(mem.delete(id)):db('photo','readwrite',o=>o.delete(id));
 function save(){if(!NOSAVE)db('state','readwrite',o=>o.put({trip,done,past},'now')).catch(()=>alert('저장하지 못했습니다. 휴대폰 저장 공간을 확인해 주세요'));}
 const newId=()=>'trip:'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const T=()=>trip||done;
 const blank=()=>({name:'',transport:'',stay:false});
 const z=n=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())};
@@ -427,7 +461,7 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+z(d.getMonth()+1)
 const stamp=(d=new Date())=>{const o=-d.getTimezoneOffset(),a=Math.abs(o);return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'T'+z(d.getHours())+':'+z(d.getMinutes())+':'+z(d.getSeconds())+(o<0?'-':'+')+z(a/60|0)+':'+z(a%60)};
 const md=d=>+d.slice(5,7)+'월 '+(+d.slice(8,10))+'일';
 const newTrip=o=>Object.assign({id:newId(),place:'',date:today(),kind:'',with:'',loc:true,here:blank(),moved:false,visited:[],entries:[]},o);
-function show(id){for(const m of ['k','i','a','b','c','hv'])$(m).hidden=m!==id;for(const d of ['dlg','sv','ed','eq','ex','pm','pw','lv','fc','ph','pv','pq','im','tx','tq','vr','vs','vq','ve','vd','cs'])$(d).hidden=true;scrollTo(0,0);$('c').classList.remove('saved');}
+function show(id){for(const m of ['k','i','a','b','c','gv','hv'])$(m).hidden=m!==id;for(const d of ['dlg','sv','ed','eq','ex','pm','pw','lv','fc','ph','pv','pq','im','tx','tq','vr','vs','vq','ve','vd','cs'])$(d).hidden=true;scrollTo(0,0);$('c').classList.remove('saved');}
 function home(){
   const on=!!trip;$('cont').hidden=!on;$('guide').hidden=on;$('more').hidden=!(on||done);
   $('ask').textContent=on?'새 추억 담기':'오늘은 무슨 추억을 만들어 볼까요?';
@@ -436,6 +470,7 @@ function home(){
     document.querySelector('[data-n="A-13"]').textContent=`지금까지 기록 ${trip.entries.length}개는 남습니다`;}
   $('undo').hidden=on||!done;
   if(done){$('undo').textContent='';$('undo').append('방금 끝낸 '+done.place+' 여행',document.createElement('br'),'↩ 다시 이어 쓰기');}
+  $('gopen').hidden=on||!done;if(done){$('gopen').textContent='';$('gopen').append('📋 '+done.place+' 여행',document.createElement('br'),'총결산 보기');}
   show('a');save();
 }
 function openB(isEdit){
@@ -446,6 +481,8 @@ function openB(isEdit){
 }
 function el(tag,cls,n,text){const e=document.createElement(tag);if(cls)e.className=cls;if(n)e.dataset.n=n;e.textContent=text;return e;}
 function render(){
+  // 끝낸 여행을 고친 때에는 총결산과 비용 보기만 다시 그립니다
+  if(!trip){if(!$('hv').hidden)drawCost();if(!$('gv').hidden)drawG();save();return;}
   const t=trip,h=t.here;
   $('ttl').textContent=t.place+' 여행';$('since').textContent=md(t.date)+' 출발';
   $('loc').textContent=t.loc?'✔ 위치 담기 켜짐':'위치 담기 꺼짐';$('loc').classList.toggle('off',!t.loc);
@@ -668,12 +705,12 @@ $('lcancel').onclick=()=>$('lv').hidden=true;
 $('rest').onclick=home;
 $('fin').onclick=()=>{$('lv').hidden=true;$('fq').textContent=trip.place+' 여행을 마칠까요?';$('fc').hidden=false;};
 $('no').onclick=()=>$('fc').hidden=true;
-$('yes').onclick=()=>{trip.endedAt=stamp();done=trip;trip=null;home();};
+$('yes').onclick=()=>{trip.endedAt=stamp();done=trip;trip=null;openG(false);};
 $('undo').onclick=()=>{trip=done;done=null;delete trip.endedAt;openC();};
 $('cont').onclick=openC;
 document.querySelector('[data-n="A-3"]').onclick=()=>trip?$('dlg').hidden=false:openB(false);
 $('keep').onclick=()=>$('dlg').hidden=true;
-$('end').onclick=()=>{trip.endedAt=stamp();done=trip;trip=null;openB(false);};
+$('end').onclick=()=>{trip.endedAt=stamp();done=trip;trip=null;openG(true);};
 $('home').onclick=home;
 $('prev').onclick=openC;
 $('go').onclick=()=>{
@@ -693,13 +730,13 @@ const KIND={photo:'📷 사진 기록',audio:'🎤 음성 기록',text:'✒️ �
 const form=()=>JSON.stringify([$('eamt').value,$('ecur').value,ecat,$('ebody').value,$('ememo').value,$('edate').value,$('etime').value,$('eplace').value]);
 function stopE(){if(eaudio){eaudio.pause();URL.revokeObjectURL(eaudio.src);eaudio=null;}if(ent&&ent.type==='audio')$('eplay').textContent='▶ 들어 보기  '+mmss(ent.seconds);}
 function openE(e){
-  if(!trip.entries.includes(e))return;ent=e;unsaved();stopE();
+  if(!T().entries.includes(e))return;ent=e;unsaved();stopE();
   $('et').textContent=KIND[e.type];
   $('ethumbs').hidden=e.type!=='photo';$('eplay').hidden=e.type!=='audio';$('evn').hidden=e.type!=='video';
   $('etx').hidden=e.type!=='text';$('emm').hidden=e.type==='text';$('eerr').hidden=true;
   $('ebody').value=e.type==='text'?e.text:'';$('ememo').value=e.type==='text'?'':e.text;
   $('edate').value=e.date;$('etime').value=e.time;$('eplace').value=e.place;
-  $('echips').textContent='';trip.visited.forEach((v,i)=>{const b=el('button','','E-16-'+(i+1),v);b.onclick=()=>$('eplace').value=v;$('echips').append(b);});
+  $('echips').textContent='';T().visited.forEach((v,i)=>{const b=el('button','','E-16-'+(i+1),v);b.onclick=()=>$('eplace').value=v;$('echips').append(b);});
   $('ecost').hidden=e.type!=='cost';$('ecerr').hidden=true;
   ecat=e.cost?e.cost.category:'';$('eamt').value=e.cost?e.cost.amount.toLocaleString('ko-KR'):'';$('ecur').value=e.cost?e.cost.currency:'KRW';
   drawCat('ecat','E-32-',ecat,v=>ecat=v);
@@ -714,7 +751,7 @@ async function drawE(){
     b.onclick=()=>{esel=i;$('big').src=u;$('pv').hidden=false;};$('ethumbs').append(b);});
 }
 function closeE(){stopE();document.activeElement.blur();for(const d of ['ed','eq','ex'])$(d).hidden=true;ent=null;}
-function removeEntry(){const e=ent;trip.entries.splice(trip.entries.indexOf(e),1);closeE();render();
+function removeEntry(){const e=ent;T().entries.splice(T().entries.indexOf(e),1);closeE();render();
   return Promise.all([...e.photos,...(e.audio?[e.audio]:[])].map(delPhoto));}
 async function dropEPhoto(){const [id]=ent.photos.splice(esel,1);if(ent.times)delete ent.times[id];ent.updatedAt=stamp();$('pq').hidden=true;$('pv').hidden=true;
   if(!ent.photos.length)await removeEntry();else{render();drawE();}await delPhoto(id);}
@@ -730,8 +767,8 @@ $('esave').onclick=()=>{
   if(e.type==='cost'){const a=num($('eamt').value);if(!a){$('ecerr').hidden=false;$('eamt').focus();return;}
     e.cost={amount:a,currency:$('ecur').value,category:ecat};}
   const place=$('eplace').value.trim();
-  if(place!==e.place){const o=trip.entries.find(x=>x!==e&&x.place===place);
-    Object.assign(e,{place,transport:o?o.transport:'',stay:o?o.stay:false,pending:!place});if(place&&!trip.visited.includes(place))trip.visited.push(place);}
+  if(place!==e.place){const o=T().entries.find(x=>x!==e&&x.place===place);
+    Object.assign(e,{place,transport:o?o.transport:'',stay:o?o.stay:false,pending:!place});if(place&&!T().visited.includes(place))T().visited.push(place);}
   Object.assign(e,{text,date:$('edate').value||e.date,time:$('etime').value||e.time,updatedAt:stamp()});
   closeE();render();
 };
@@ -752,19 +789,58 @@ function drawCat(box,no,now,set){
 }
 for(const id of ['camt','eamt'])$(id).oninput=e=>{const t=e.target,[a,...b]=t.value.replace(/[^\d.]/g,'').split('.');
   t.value=(a?Number(a).toLocaleString('ko-KR'):'')+(b.length?'.'+b.join('').slice(0,2):'');$('cerr').hidden=true;$('ecerr').hidden=true;};
-document.querySelector('[data-k="cost"]').onclick=()=>{
-  const p=trip.moved?'':trip.here.name;$('ct').textContent=p?p+'에서 쓴 비용':'비용 적기';
-  ccat='';$('camt').value='';$('cmemo').value='';$('cerr').hidden=true;$('ccur').value=trip.currency||'KRW';
+function openCost(){
+  const t=T(),p=!trip||t.moved?'':t.here.name;$('ct').textContent=!trip?'빠진 비용 적기':p?p+'에서 쓴 비용':'비용 적기';
+  ccat='';$('camt').value='';$('cmemo').value='';$('cerr').hidden=true;$('ccur').value=t.currency||'KRW';
+  $('cwhen').hidden=!!trip;$('cdate').value=trip?today():lastDay(t);
   drawCat('ccat','C-143-',ccat,v=>ccat=v);$('cs').hidden=false;$('cs').scrollTop=0;$('camt').focus();
-};
+}
+document.querySelector('[data-k="cost"]').onclick=openCost;
 const closeCost=()=>{document.activeElement.blur();$('cs').hidden=true;};
 $('ccancel').onclick=closeCost;
 $('csave').onclick=()=>{
   const amount=num($('camt').value);if(!amount){$('cerr').hidden=false;$('camt').focus();return;}
-  const d=new Date(),h=trip.moved?blank():trip.here;trip.currency=$('ccur').value;
-  const e={id:newId(),date:today(),time:z(d.getHours())+':'+z(d.getMinutes()),place:h.name,transport:h.transport,stay:h.stay,pending:!h.name,type:'cost',photos:[],cost:{amount,currency:trip.currency,category:ccat},text:$('cmemo').value.trim(),location:null,createdAt:stamp(d),updatedAt:stamp(d)};
-  trip.entries.push(e);closeCost();render();saved(e);locate(e);
+  const t=T(),d=new Date(),h=!trip||t.moved?blank():t.here;t.currency=$('ccur').value;
+  const e={id:newId(),date:trip?today():$('cdate').value||lastDay(t),time:z(d.getHours())+':'+z(d.getMinutes()),place:h.name,transport:h.transport,stay:h.stay,pending:!!trip&&!h.name,type:'cost',photos:[],cost:{amount,currency:t.currency,category:ccat},text:$('cmemo').value.trim(),location:null,createdAt:stamp(d),updatedAt:stamp(d)};
+  t.entries.push(e);closeCost();render();if(trip){saved(e);locate(e);}
 };
+// 여행 총결산: 끝낸 여행 전체를 한눈에 봅니다
+let gnew=false;
+const lastDay=t=>t.entries.filter(e=>e.type!=='cost').map(e=>e.date).sort().pop()||(t.endedAt||'').slice(0,10)||t.date;
+function drawG(){
+  const t=done,all=[...t.entries].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+  $('gttl').textContent=t.place+' 여행 총결산';
+  const first=[t.date,...all.map(e=>e.date)].sort()[0],last=[lastDay(t),first].sort()[1],n=Math.round((new Date(last)-new Date(first))/86400000);
+  $('gper').textContent=n?md(first)+' ~ '+md(last)+' ('+n+'박 '+(n+1)+'일)':md(first)+' (당일)';
+  $('gwith').hidden=!t.with;$('gwith').textContent='함께: '+t.with;
+  const costs=all.filter(e=>e.type==='cost');
+  $('gcnt').textContent=costs.length?'합계 · '+costs.length+'건':'적은 비용이 없습니다';$('gsum').textContent=sums(costs)||'0원';
+  $('gmoney').hidden=$('gview').hidden=!costs.length;$('gmoney').textContent='';
+  const line=(no,a,b)=>{const p=el('p','v',no,'');p.append(el('span','','',a),el('span','','',b));$('gmoney').append(p);};
+  if(costs.length){
+    $('gmoney').append(el('p','k','G-7','날짜별'));
+    [...new Set(costs.map(e=>e.date))].forEach((d,i)=>line('G-8-'+(i+1),md(d),sums(costs.filter(e=>e.date===d))));
+    $('gmoney').append(el('p','k','G-9','항목별'));
+    [...CAT,''].filter(c=>costs.some(e=>e.cost.category===c)).forEach((c,i)=>line('G-10-'+(i+1),c||'항목 안 고름',sums(costs.filter(e=>e.cost.category===c))));
+  }
+  const places=[];all.forEach(e=>{if(e.place&&places[places.length-1]!==e.place)places.push(e.place);});
+  $('gplaces').textContent=places.join(' → ')||'적은 장소가 없습니다';
+  const tr=[...new Set(all.map(e=>e.transport).filter(Boolean))];$('gtrans').textContent=tr.join(', ')||'적지 않았습니다';
+  const count=k=>all.filter(e=>e.type===k).length;
+  $('grec').textContent='';
+  [['📷 사진',all.reduce((a,e)=>a+(e.type==='photo'?e.photos.length:0),0)+'장'],['🎤 음성',count('audio')+'개'],['✒️ 글',count('text')+'개'],['🎬 영상',count('video')+'개']]
+    .forEach(([a,b],i)=>{const p=el('p','v','G-18-'+(i+1),'');p.append(el('span','','',a),el('span','','',b));$('grec').append(p);});
+}
+function openG(isNew){
+  gnew=isNew;$('gmemo').value=done.summary||'';$('gnext').textContent=isNew?'✔ 다 됐어요, 새 여행 적기':'✔ 다 됐어요';
+  show('gv');drawG();save();
+}
+$('gopen').onclick=()=>openG(false);
+$('gadd').onclick=openCost;
+$('gview').onclick=()=>$('cview').onclick();
+$('gmemo').oninput=()=>{done.summary=$('gmemo').value.trim();save();};
+$('gnext').onclick=()=>gnew?openB(false):home();
+$('gundo').onclick=()=>$('undo').onclick();
 // 비용 보기: 기간을 고르고 건별·날짜별·항목별로 봅니다. 화폐가 다르면 합계를 따로 냅니다
 let hper='all',hby='each',hsort='new',hopen=null;
 const sums=l=>{const m={};l.forEach(e=>m[e.cost.currency]=(m[e.cost.currency]||0)+e.cost.amount);
@@ -787,7 +863,7 @@ function drawCost(){
   pick('hsort','H-12-',[['new','최신순'],['big','금액 큰 순']],hsort,k=>hsort=k);
   $('hrange').hidden=hper!=='range';
   const from=$('hfrom').value,to=$('hto').value;
-  const list=trip.entries.filter(e=>e.type==='cost'&&(hper==='all'||(hper==='today'?e.date===today():(!from||e.date>=from)&&(!to||e.date<=to))))
+  const list=T().entries.filter(e=>e.type==='cost'&&(hper==='all'||(hper==='today'?e.date===today():(!from||e.date>=from)&&(!to||e.date<=to))))
     .sort((a,b)=>(b.date+b.time+b.createdAt).localeCompare(a.date+a.time+a.createdAt));
   $('hcnt').textContent=(hper==='all'?'전체':hper==='today'?'오늘':'고른 기간')+' 합계 · '+list.length+'건';
   $('hsum').textContent=sums(list)||'0원';
@@ -806,10 +882,10 @@ function drawCost(){
     if(open)g.forEach((e,j)=>$('hlist').append(row(e,'H-16-'+(i+1)+'-'+(j+1),true)));
   });
 }
-$('cview').onclick=()=>{hper='all';hby='each';hsort='new';hopen=null;$('hfrom').value=trip.date;$('hto').value=today();show('hv');drawCost();};
+$('cview').onclick=()=>{hper='all';hby='each';hsort='new';hopen=null;$('hfrom').value=T().date;$('hto').value=today();show('hv');drawCost();};
 $('hfrom').onchange=$('hto').onchange=()=>{hopen=null;drawCost();};
-$('hprev').onclick=openC;
-$('hhome').onclick=()=>{openC();$('chome').click();};
+$('hprev').onclick=()=>trip?openC():openG(gnew);
+$('hhome').onclick=()=>{if(!trip)return home();openC();$('chome').click();};
 // 앱 소개: 처음 한 번만 보입니다. 설치한 앱은 인터넷 창과 따로 한 번 더 보입니다
 const introKey=()=>matchMedia('(display-mode: standalone)').matches?'balgil.intro.app':'balgil.intro';
 const introSeen=()=>{try{return !!localStorage.getItem(introKey())}catch(e){return false}};
